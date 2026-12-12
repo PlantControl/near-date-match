@@ -38,6 +38,7 @@ Staff answers (in the room, Dec 12; raw notes in `Q-A.md`):
 - Retail pickup and distribution run 6 days a week (Saturday moves).
 - School pantries do not accept short-notice perishables.
 - Baseline: about 40% of short-life retail food goes to trash today. Org-wide waste reported 3.5–4% average, 7.5% max in a recent month. No visibility into partner waste.
+- Research on sample data (Fable, Dec 12; invented data, so medium confidence at best): `call first` means same-day only (README: "unplanned load today"); mobile market drop (16:00) is an MCFB truck already going; Sunday is the only day off (user); order exports carry delivery dates per item, not per pallet, and don't reconcile with `cases_on_open_orders`; 2 extra pallets per mobile market fits `pallets_planned` 8–10; no data on small-truck overflow, frozen at markets, or a same-day cutoff.
 - Unanswered: same-day cutoff, overflow local vs Houston Food Bank, holding cases off the portal, open-order delivery dates, real date fields.
 
 Model (staff-confirmed where noted): min-cost flow (`flow.MinCostFlow`). Output is in **cases**; the flow counts in pallet shares (1/`shares_per_pallet` of a pallet) so storage pallets cap exactly, then converts back to whole cases.
@@ -47,13 +48,14 @@ Params: `date` 2026-12-11, `horizon` 5, `shares_per_pallet` 20, `same_day_cutoff
 Pallet lists (free cases = `cases_on_hand - cases_on_open_orders`, blank = 0):
 - Supply: free cases > 0 and `est_days_left` 0..horizon, any `posted_to_portal`. Shares = round(shares_per_pallet × free / cases_on_hand), min 1. Any pallet may split across partners (staff: no limit) → `split` flag. Sample: 56 pallets (34 refrigerated, 22 dry, 0 frozen), 1,883 free cases.
 - Check (staff food-safety call, never matched/overflow): free cases > 0 and `est_days_left` < 0 or blank. Sample: 22.
-- At risk (shown only): `est_days_left` 0..horizon and `cases_on_open_orders` > 0; export has no order delivery date. Sample: 37 pallets, 145 cases.
+- At risk (shown only; operating days Mon–Sat, Sunday off): `act_today` when no operating day remains after the run date up to the last good day. Rule: `est_days_left` 0..horizon and `cases_on_open_orders` > 0; export has no order delivery date. Sample: 37 pallets, 145 cases.
 
 Arc pallet → event only if:
 - Event not cancelled, not `School pantry day` (staff), and run date ≤ event date ≤ run date + `est_days_left` (label date OK, staff). Saturday counts.
 - Run-date events: opens (`start_time`; mobile market `food_drop_time`) ≥ `same_day_cutoff`.
 - Storage: Refrigerated → `has_cooler` or Mobile market (staff). Frozen → `has_freezer`. Dry → `dry_storage_pallets` > 0 or Mobile market.
-- `can_take_same_day_offer = no` blocks run-date events only. "call first"/blank → allowed, `needs_call`.
+- `can_take_same_day_offer = no` blocks run-date events only. "call first"/blank → allowed; `needs_call` (flag + penalty) on run-date events only.
+- Run-date mobile market = MCFB truck already going (food drop): truck bonus, no "needs added stop".
 - Sample: 86 eligible-type events Dec 11–16 (11 today after removing school days).
 
 Capacity (shares, per event; storage not shared across a partner's events): no household cap (staff). Cold (refrigerated + frozen) ≤ round(cold_storage_pallets × shares_per_pallet); dry ≤ round(dry_storage_pallets × shares_per_pallet); parse as float. Mobile markets list 0 storage but hand out off the truck: cap = `mobile_extra_pallets` × shares_per_pallet (default 2, assumption; unlimited would pile everything on one market).

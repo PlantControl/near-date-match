@@ -45,3 +45,6 @@
 {"version":1,"task_id":"WBRZKB","kind":"block","at":"2026-12-12T18:48:01.746836Z","agent":"coordinator@wt-serve","text":"Dockerfile + README merged. Open: docker build not run (daemon down; static linux builds OK); human README review (owner, person-decides)"}
 {"version":1,"task_id":"WBRZKB","kind":"result","at":"2026-12-12T18:53:54.848969Z","text":"docker build OK (10.9MB); container healthz ok; POST /v1/match on sample = CLI (56 pallets, 1883 cases)"}
 {"version":1,"task_id":"WBRZKB","kind":"block","at":"2026-12-12T18:53:54.860152Z","text":"Only human README review left (owner line, person-decides section)"}
+{"version":1,"task_id":"D54LWP","kind":"created","at":"2026-12-12T19:00:00.340857Z"}
+{"version":1,"task_id":"H2MTUY","kind":"block","at":"2026-12-12T19:00:08.174102Z","agent":"coordinator@fable-research","text":"Research recorded; still need staff: owner name, same-day cutoff, small-truck overflow, frozen at mobile markets, holding cases off portal, real date fields"}
+{"version":1,"task_id":"D54LWP","kind":"claim","at":"2026-12-12T19:00:08.191744Z","agent":"coordinator@wt-D54LWP"}
