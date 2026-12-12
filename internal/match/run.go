@@ -206,7 +206,7 @@ func (m *Model) offer(oi, cases int, shares int64) Offer {
 	if today && s.Partner.GetsFoodBy == DockPickup {
 		off.Flags = append(off.Flags, "partner pickup today")
 	}
-	if today && s.Partner.GetsFoodBy == Delivery && !s.TruckToday {
+	if today && s.Partner.GetsFoodBy == Delivery && !s.OnSheetToday {
 		off.Flags = append(off.Flags, "needs added stop")
 	}
 	if u.ShipToday {

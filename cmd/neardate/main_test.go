@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/PlantControl/near-date-match/internal/match"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files")
@@ -42,6 +44,34 @@ func TestRunGolden(t *testing.T) {
 		golden(t, o.name, got)
 	}
 	golden(t, "summary.txt", []byte(strings.ReplaceAll(stdout.String(), out, "OUT")))
+}
+
+func TestRunWithoutDeliverySheet(t *testing.T) {
+	data := t.TempDir()
+	for _, name := range []string{match.InventoryFile, match.PartnersFile, match.CalendarFile} {
+		b, err := os.ReadFile(filepath.Join("../../internal/match/testdata/rules", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(data, name), b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out := t.TempDir()
+	var stdout, stderr bytes.Buffer
+	if code := cli([]string{"run", "-data", data, "-out", out}, &stdout, &stderr); code != 0 {
+		t.Fatalf("exit %d: %s", code, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "No delivery sheet found") {
+		t.Errorf("stdout = %s", stdout.String())
+	}
+	offers, err := os.ReadFile(filepath.Join(out, "offers.csv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(offers), "truck already going") {
+		t.Errorf("truck without a sheet:\n%s", offers)
+	}
 }
 
 func TestRunErrors(t *testing.T) {

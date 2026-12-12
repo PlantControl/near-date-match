@@ -97,6 +97,9 @@ func TestEligibilityRules(t *testing.T) {
 		if want := s.Partner.ID == "P-01"; s.TruckToday != want {
 			t.Errorf("%s truck_today = %v", s.Partner.ID, s.TruckToday)
 		}
+		if want := s.Partner.ID == "P-01" || s.Partner.ID == "P-04"; s.OnSheetToday != want {
+			t.Errorf("%s on sheet today = %v", s.Partner.ID, s.OnSheetToday)
+		}
 	}
 }
 

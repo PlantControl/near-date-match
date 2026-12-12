@@ -53,11 +53,13 @@ type Unit struct {
 	ShipToday bool
 }
 
-// Slot is an open event with its partner.
+// Slot is an open event with its partner. TruckToday means a run-date
+// delivery stop at or after 09:00 (truck bonus); OnSheetToday means any run-date stop.
 type Slot struct {
-	Event      Event
-	Partner    Partner
-	TruckToday bool
+	Event        Event
+	Partner      Partner
+	OnSheetToday bool
+	TruckToday   bool
 }
 
 // PoolKind says which capacity a pool caps.
@@ -173,22 +175,24 @@ func IsSupply(pl Pallet, p Params) bool {
 	return pl.Free() > 0 && pl.EstDaysLeft != nil && *pl.EstDaysLeft >= 0 && *pl.EstDaysLeft <= p.Horizon
 }
 
-// TruckPartners returns partners with a Delivery stop on the run date starting at or after 09:00.
-func TruckPartners(stops []Stop, date time.Time) (map[string]bool, error) {
-	out := map[string]bool{}
+// TruckPartners returns partners on the run date's delivery sheet (any window)
+// and those whose stop starts at or after 09:00, which get the truck bonus.
+func TruckPartners(stops []Stop, date time.Time) (onSheet, truck map[string]bool, err error) {
+	onSheet, truck = map[string]bool{}, map[string]bool{}
 	for _, s := range stops {
 		if s.StopType != Delivery || !SameDate(s.Date, date) {
 			continue
 		}
 		c, err := s.WindowStart()
 		if err != nil {
-			return nil, fmt.Errorf("delivery sheet %s stop %s: window_given: %w", s.Date.Format(dateLayout), s.Who, err)
+			return nil, nil, fmt.Errorf("delivery sheet %s stop %s: window_given: %w", s.Date.Format(dateLayout), s.Who, err)
 		}
+		onSheet[s.Who] = true
 		if c >= 9*60 {
-			out[s.Who] = true
+			truck[s.Who] = true
 		}
 	}
-	return out, nil
+	return onSheet, truck, nil
 }
 
 const hhCap = 500
@@ -230,7 +234,7 @@ func Build(in Input, p Params) (*Model, error) {
 	for _, pt := range in.Partners {
 		partners[pt.ID] = pt
 	}
-	truck, err := TruckPartners(in.Stops, p.Date)
+	onSheet, truck, err := TruckPartners(in.Stops, p.Date)
 	if err != nil {
 		return nil, err
 	}
@@ -241,7 +245,7 @@ func Build(in Input, p Params) (*Model, error) {
 			return nil, fmt.Errorf("calendar %s: unknown partner %s", e.Date.Format(dateLayout), e.PartnerID)
 		}
 		if EventOpen(e, p) {
-			m.Slots = append(m.Slots, Slot{Event: e, Partner: pt, TruckToday: truck[pt.ID]})
+			m.Slots = append(m.Slots, Slot{Event: e, Partner: pt, OnSheetToday: onSheet[pt.ID], TruckToday: truck[pt.ID]})
 		}
 	}
 	sort.SliceStable(m.Slots, func(i, j int) bool {
