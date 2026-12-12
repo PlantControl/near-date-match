@@ -43,3 +43,5 @@
 {"version":1,"task_id":"H2MTUY","kind":"claim","at":"2026-12-12T18:46:52.39626Z","agent":"coordinator@fable-research"}
 {"version":1,"task_id":"ZW5LUB","kind":"done","at":"2026-12-12T18:48:01.720447Z","agent":"coordinator@wt-serve","text":"serve: /v1/match JSON/CSV/HTML, /healthz; byte-identical to CLI; httptest cases"}
 {"version":1,"task_id":"WBRZKB","kind":"block","at":"2026-12-12T18:48:01.746836Z","agent":"coordinator@wt-serve","text":"Dockerfile + README merged. Open: docker build not run (daemon down; static linux builds OK); human README review (owner, person-decides)"}
+{"version":1,"task_id":"WBRZKB","kind":"result","at":"2026-12-12T18:53:54.848969Z","text":"docker build OK (10.9MB); container healthz ok; POST /v1/match on sample = CLI (56 pallets, 1883 cases)"}
+{"version":1,"task_id":"WBRZKB","kind":"block","at":"2026-12-12T18:53:54.860152Z","text":"Only human README review left (owner line, person-decides section)"}
