@@ -464,3 +464,21 @@ func TestActToday(t *testing.T) {
 		}
 	}
 }
+
+func TestMobileTruckOnlyToday(t *testing.T) {
+	mob := Partner{ID: "M-1", Type: "Mobile market host", GetsFoodBy: Delivery, SameDay: SameDayYes}
+	in := Input{
+		Pallets:  []Pallet{pallet("A", Dry, 2, 20, 0)},
+		Partners: []Partner{mob},
+		Events:   []Event{event("2026-12-11", "M-1", MobileMarket, 10), event("2026-12-12", "M-1", MobileMarket, 10)},
+	}
+	m, err := Build(in, DefaultParams())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range m.Slots {
+		if want := SameDate(s.Event.Date, day("2026-12-11")); s.TruckToday != want {
+			t.Errorf("%s truck_today = %v", s.Event.Date.Format(dateLayout), s.TruckToday)
+		}
+	}
+}
