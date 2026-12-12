@@ -66,6 +66,7 @@ var outputs = []output{
 	{"overflow.csv", func(w io.Writer, r match.Result) error { return match.WriteOverflowCSV(w, r.Overflow) }},
 	{"check.csv", func(w io.Writer, r match.Result) error { return match.WriteFlaggedCSV(w, r.Check) }},
 	{"at_risk.csv", func(w io.Writer, r match.Result) error { return match.WriteFlaggedCSV(w, r.AtRisk) }},
+	{"printout.html", match.WritePrintoutHTML},
 }
 
 func runCmd(args []string, stdout, stderr io.Writer) error {
