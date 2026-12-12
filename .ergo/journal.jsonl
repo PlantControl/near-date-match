@@ -36,3 +36,7 @@
 {"version":1,"task_id":"OVE7MA","kind":"claim","at":"2026-12-12T18:36:26.584646Z","agent":"coordinator@wt-weights"}
 {"version":1,"task_id":"6WFS3K","kind":"done","at":"2026-12-12T18:36:46.084444Z","agent":"coordinator@wt-6WFS3K","text":"Drafts to out/drafts; golden yes + call-first; 14 drafts on sample"}
 {"version":1,"task_id":"VI74Y2","kind":"done","at":"2026-12-12T18:40:11.579924Z","agent":"coordinator@wt-VI74Y2","text":"printout.html: 81 offers on one Letter landscape page (headless Chrome PDF check); human print review open"}
+{"version":1,"task_id":"ZW5LUB","kind":"claim","at":"2026-12-12T18:40:17.374416Z","agent":"coordinator@wt-serve"}
+{"version":1,"task_id":"WBRZKB","kind":"claim","at":"2026-12-12T18:40:17.403891Z","agent":"coordinator@wt-serve"}
+{"version":1,"task_id":"KYAWOE","kind":"done","at":"2026-12-12T18:45:21.772655Z","agent":"coordinator@wt-weights","text":"Truck above call penalty; 18 truck_today rows on sample"}
+{"version":1,"task_id":"OVE7MA","kind":"done","at":"2026-12-12T18:45:21.798089Z","agent":"coordinator@wt-weights","text":"Bounded lexicographic weights; 1000 pallets in ~0.57s"}
