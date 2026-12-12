@@ -101,6 +101,10 @@ func runCmd(args []string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
+	g, err := match.GreedyBaseline(in, p)
+	if err != nil {
+		return err
+	}
 	if err := os.MkdirAll(*out, 0o755); err != nil {
 		return err
 	}
@@ -109,7 +113,7 @@ func runCmd(args []string, stdout, stderr io.Writer) error {
 			return err
 		}
 	}
-	printSummary(stdout, r, len(in.Stops) > 0, *out)
+	printSummary(stdout, r, g, len(in.Stops) > 0, *out)
 	return nil
 }
 
@@ -125,7 +129,7 @@ func writeFile(path string, write func(io.Writer) error) error {
 	return f.Close()
 }
 
-func printSummary(w io.Writer, r match.Result, sheets bool, out string) {
+func printSummary(w io.Writer, r match.Result, g match.Baseline, sheets bool, out string) {
 	p, s := r.Params, r.Summary()
 	fmt.Fprintf(w, "Run %s, horizon %d days, %d shares/pallet, same-day cutoff %s (assumption), mobile market cap %d pallets (assumption)\n",
 		p.Date.Format(time.DateOnly), p.Horizon, p.SharesPerPallet, p.SameDayCutoff, p.MobileExtraPallets)
@@ -136,5 +140,7 @@ func printSummary(w io.Writer, r match.Result, sheets bool, out string) {
 	fmt.Fprintf(w, "Overflow: move today %d pallets / %d cases; re-run tomorrow %d pallets / %d cases\n", s.MoveTodayPallets, s.MoveTodayCases, s.RerunPallets, s.RerunCases)
 	fmt.Fprintf(w, "Food-safety check: %d pallets\n", s.Check)
 	fmt.Fprintf(w, "At risk (open orders): %d pallets / %d cases\n", s.AtRiskPallets, s.AtRiskCases)
+	fmt.Fprintf(w, "Versus by hand (closest date first): optimizer placed %d cases, greedy %d; overflow %d vs %d cases\n",
+		s.OfferedCases, g.Placed, s.MoveTodayCases+s.RerunCases, g.Overflow)
 	fmt.Fprintf(w, "Wrote %d files to %s. Staff approve every offer; nothing was sent.\n", len(outputs), out)
 }
