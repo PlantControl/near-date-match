@@ -1,0 +1,23 @@
+pallet_id,item_description,storage,location,est_days_left,est_basis,cases_on_hand,cases_on_open_orders,why
+PID487148,MIXED PRODUCE BOX,Refrigerated,C-01-1,-2,category shelf life (our estimate),40,6,estimate passed 2 day(s) ago; staff food-safety call
+PID487164,MIXED PRODUCE BOX,Refrigerated,C-18-3,-2,category shelf life (our estimate),40,2,estimate passed 2 day(s) ago; staff food-safety call
+PID487315,BANANAS,Dry,D-17-1,-4,label,13,0,estimate passed 4 day(s) ago; staff food-safety call
+PID487375,CABBAGE,Refrigerated,C-14-4,-3,category shelf life (our estimate),33,6,estimate passed 3 day(s) ago; staff food-safety call
+PID487405,SWEET POTATOES,Dry,D-10-4,-22,label,15,0,estimate passed 22 day(s) ago; staff food-safety call
+PID487585,TEFAP CHEESE LOAF 2#,Refrigerated,C-11-4,-11,label,44,0,estimate passed 11 day(s) ago; staff food-safety call
+PID487777,PROTEIN ASST FRZ,Frozen,F-17-2,-20,category shelf life (our estimate),38,0,estimate passed 20 day(s) ago; staff food-safety call
+PID487927,FROZEN MEALS ASST,Frozen,F-13-2,-5,label,19,6,estimate passed 5 day(s) ago; staff food-safety call
+PID487928,FROZEN MEALS ASST,Frozen,F-21-3,-10,label,50,0,estimate passed 10 day(s) ago; staff food-safety call
+PID487937,FROZEN MEALS ASST,Frozen,F-05-2,-3,label,54,0,estimate passed 3 day(s) ago; staff food-safety call
+PID487946,FROZEN MEALS ASST,Frozen,F-10-2,-2,label,42,0,estimate passed 2 day(s) ago; staff food-safety call
+PID488411,DRY ASST RETAIL,Dry,D-14-2,-4,label,22,0,estimate passed 4 day(s) ago; staff food-safety call
+PID488438,DRY ASST RETAIL,Dry,D-02-3,-17,label,21,0,estimate passed 17 day(s) ago; staff food-safety call
+PID488592,MIXED GOODS,Dry,D-05-4,,n/a,1,0,no days-left estimate; staff food-safety call
+PID488593,MIXED GOODS,Dry,D-10-1,,n/a,1,0,no days-left estimate; staff food-safety call
+PID488594,MIXED GOODS,Dry,D-12-1,,n/a,1,0,no days-left estimate; staff food-safety call
+PID488606,DIAPERS ASST,Dry,D-05-4,,n/a,25,0,no days-left estimate; staff food-safety call
+PID488612,DIAPERS ASST,Dry,D-04-2,,n/a,54,10,no days-left estimate; staff food-safety call
+PID488613,DIAPERS ASST,Dry,D-23-3,,n/a,36,1,no days-left estimate; staff food-safety call
+PID488620,HYGIENE ASST,Dry,D-20-4,,n/a,55,6,no days-left estimate; staff food-safety call
+PID488629,HYGIENE ASST,Dry,D-22-1,,n/a,46,2,no days-left estimate; staff food-safety call
+PID488633,HYGIENE ASST,Dry,D-08-2,,n/a,40,10,no days-left estimate; staff food-safety call

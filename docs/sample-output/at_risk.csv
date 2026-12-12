@@ -1,0 +1,38 @@
+pallet_id,item_description,storage,location,est_days_left,est_basis,cases_on_hand,cases_on_open_orders,why,operating_days_left,act_today
+PID487105,PRODUCE MIXED PALLET,Refrigerated,C-04-4,3,category shelf life (our estimate),1,1,"1 case(s) on open orders, 3 day(s) left; export has no delivery date",2,no
+PID487112,PRODUCE MIXED PALLET,Refrigerated,C-03-3,5,category shelf life (our estimate),1,1,"1 case(s) on open orders, 5 day(s) left; export has no delivery date",4,no
+PID487141,MIXED PRODUCE BOX,Refrigerated,C-09-4,1,category shelf life (our estimate),32,10,"10 case(s) on open orders, 1 day(s) left; export has no delivery date",1,no
+PID487150,MIXED PRODUCE BOX,Refrigerated,C-21-1,4,category shelf life (our estimate),12,4,"4 case(s) on open orders, 4 day(s) left; export has no delivery date",3,no
+PID487154,MIXED PRODUCE BOX,Refrigerated,C-11-4,1,category shelf life (our estimate),13,4,"4 case(s) on open orders, 1 day(s) left; export has no delivery date",1,no
+PID487170,MIXED PRODUCE BOX,Refrigerated,C-02-1,5,category shelf life (our estimate),26,2,"2 case(s) on open orders, 5 day(s) left; export has no delivery date",4,no
+PID487175,MIXED PRODUCE BOX,Refrigerated,C-17-4,2,category shelf life (our estimate),23,4,"4 case(s) on open orders, 2 day(s) left; export has no delivery date",1,no
+PID487185,MIXED PRODUCE BOX,Refrigerated,C-06-2,0,category shelf life (our estimate),29,10,"10 case(s) on open orders, 0 day(s) left; export has no delivery date; no delivery day left before it spoils: move today",0,yes
+PID487330,BANANAS,Dry,D-16-3,5,category shelf life (our estimate),12,2,"2 case(s) on open orders, 5 day(s) left; export has no delivery date",4,no
+PID487331,BANANAS,Dry,D-22-2,5,label,15,1,"1 case(s) on open orders, 5 day(s) left; export has no delivery date",4,no
+PID487348,SALAD MIX BAGGED,Refrigerated,C-03-4,3,category shelf life (our estimate),56,10,"10 case(s) on open orders, 3 day(s) left; export has no delivery date",2,no
+PID487386,BERRIES ASST CLAMSHELL,Refrigerated,C-17-3,2,label,38,1,"1 case(s) on open orders, 2 day(s) left; export has no delivery date",1,no
+PID487394,BERRIES ASST CLAMSHELL,Refrigerated,C-20-1,2,category shelf life (our estimate),45,2,"2 case(s) on open orders, 2 day(s) left; export has no delivery date",1,no
+PID487395,BERRIES ASST CLAMSHELL,Refrigerated,C-18-3,1,category shelf life (our estimate),59,6,"6 case(s) on open orders, 1 day(s) left; export has no delivery date",1,no
+PID487446,MILK 1 GAL ASST,Refrigerated,C-17-1,4,category shelf life (our estimate),33,4,"4 case(s) on open orders, 4 day(s) left; export has no delivery date",3,no
+PID487491,YOGURT ASST,Refrigerated,C-17-3,3,category shelf life (our estimate),51,10,"10 case(s) on open orders, 3 day(s) left; export has no delivery date",2,no
+PID487519,YOGURT ASST,Refrigerated,C-04-3,5,category shelf life (our estimate),57,1,"1 case(s) on open orders, 5 day(s) left; export has no delivery date",4,no
+PID487591,BREAD ASST,Dry,D-09-3,4,category shelf life (our estimate),41,1,"1 case(s) on open orders, 4 day(s) left; export has no delivery date",3,no
+PID487592,BREAD ASST,Dry,D-12-2,3,category shelf life (our estimate),30,1,"1 case(s) on open orders, 3 day(s) left; export has no delivery date",2,no
+PID487621,BREAD ASST,Dry,D-14-3,4,category shelf life (our estimate),43,2,"2 case(s) on open orders, 4 day(s) left; export has no delivery date",3,no
+PID487623,BREAD ASST,Dry,D-01-2,1,category shelf life (our estimate),50,10,"10 case(s) on open orders, 1 day(s) left; export has no delivery date",1,no
+PID487636,BREAD ASST,Dry,D-24-1,4,category shelf life (our estimate),51,2,"2 case(s) on open orders, 4 day(s) left; export has no delivery date",3,no
+PID487637,PASTRY/SWEETS ASST,Dry,D-23-4,1,category shelf life (our estimate),38,6,"6 case(s) on open orders, 1 day(s) left; export has no delivery date",1,no
+PID487640,PASTRY/SWEETS ASST,Dry,D-24-4,2,category shelf life (our estimate),25,10,"10 case(s) on open orders, 2 day(s) left; export has no delivery date",1,no
+PID487648,PASTRY/SWEETS ASST,Dry,D-05-2,3,label,26,1,"1 case(s) on open orders, 3 day(s) left; export has no delivery date",2,no
+PID487652,PASTRY/SWEETS ASST,Dry,D-12-3,3,category shelf life (our estimate),40,10,"10 case(s) on open orders, 3 day(s) left; export has no delivery date",2,no
+PID487659,PASTRY/SWEETS ASST,Dry,D-15-1,2,label,38,6,"6 case(s) on open orders, 2 day(s) left; export has no delivery date",1,no
+PID487668,TORTILLAS ASST,Refrigerated,C-08-1,5,label,21,2,"2 case(s) on open orders, 5 day(s) left; export has no delivery date",4,no
+PID487688,DELI MEALS ASST,Refrigerated,C-03-3,2,category shelf life (our estimate),48,1,"1 case(s) on open orders, 2 day(s) left; export has no delivery date",1,no
+PID487689,DELI MEALS ASST,Refrigerated,C-15-3,4,label,54,10,"10 case(s) on open orders, 4 day(s) left; export has no delivery date",3,no
+PID487697,DELI MEALS ASST,Refrigerated,C-13-3,3,category shelf life (our estimate),25,1,"1 case(s) on open orders, 3 day(s) left; export has no delivery date",2,no
+PID487706,DELI MEALS ASST,Refrigerated,C-04-3,0,label,38,2,"2 case(s) on open orders, 0 day(s) left; export has no delivery date; no delivery day left before it spoils: move today",0,yes
+PID487714,DELI MEALS ASST,Refrigerated,C-21-4,2,label,42,2,"2 case(s) on open orders, 2 day(s) left; export has no delivery date",1,no
+PID487719,SANDWICHES/SALADS RTE,Refrigerated,C-09-3,2,label,37,1,"1 case(s) on open orders, 2 day(s) left; export has no delivery date",1,no
+PID487728,SANDWICHES/SALADS RTE,Refrigerated,C-09-2,2,label,36,2,"2 case(s) on open orders, 2 day(s) left; export has no delivery date",1,no
+PID488646,UNSORTED RETAIL PALLET,Dry,DOCK,5,label,1,1,"1 case(s) on open orders, 5 day(s) left; export has no delivery date",4,no
+PID488657,UNSORTED RETAIL PALLET,Dry,DOCK,5,label,1,1,"1 case(s) on open orders, 5 day(s) left; export has no delivery date",4,no

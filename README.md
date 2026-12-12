@@ -10,7 +10,7 @@ For MCFB's retail team: each morning, turn the inventory export into a ranked li
 
 ## Who it's for
 
-Owner: the MCFB retail team (stores & partners); the named person is still to be confirmed. Today, about 40% of short-life retail food goes to the trash (org-wide waste is about 3.5–4% on average, with a high of 7.5% in a recent month). With this tool the team starts the day with a draft list, partner messages and a pull sheet. The warehouse lead gets the one-page printout and doesn't need Claude.
+The Retail Sourcing Coordinator, on the MCFB retail team (stores & partners). The named owner is still to be confirmed by MCFB. Today, about 40% of short-life retail food goes to the trash (org-wide waste is about 3.5–4% on average, with a high of 7.5% in a recent month). With this tool the team starts the day with a draft list, partner messages and a pull sheet. The warehouse lead gets the one-page printout and doesn't need Claude.
 
 ## What it does
 
@@ -40,6 +40,8 @@ Reads the morning CSV exports and finds the best placement for every pallet with
 - Sending: drafts are text only. Staff edit and send them; the tool sends nothing.
 
 ## How to try it
+
+No Go? See the outputs from the sample morning in [`docs/sample-output/`](docs/sample-output/): [offers.csv](docs/sample-output/offers.csv), a [draft](docs/sample-output/drafts/P-092.txt) and the [printout](docs/sample-output/printout.html).
 
 ### Command line (Go 1.27+)
 
@@ -108,7 +110,7 @@ CLI flags (`-same-day-cutoff`) or form fields (`same_day_cutoff`):
 **Faked or stubbed for the demo:**
 - Same-day cutoff and the mobile-market cap (assumptions above).
 
-**Data:** made-up sample exports in `data/sample/`. They contain no real people.
+**Data:** made-up sample exports in `data/sample/`, from MCFB's builder pack. `p3_delivery_sheets.csv` comes from problem 3's pack, for "truck already going". They contain no real people.
 
 **Known limits:**
 - No auth. Run it on MCFB's network only, never exposed to the internet.
@@ -119,6 +121,12 @@ CLI flags (`-same-day-cutoff`) or form fields (`same_day_cutoff`):
 ## How it works
 
 Go, standard library only. `internal/match` builds a min-cost flow: pallets (in shares) → partner events whose storage fits → sink, plus an overflow arc that costs more for the most urgent pallets. `internal/flow` (copied from or-solver-kit d876045) solves it exactly, and `flow.Verify` checks every result. Costs, highest weight first: urgency, truck already going (today's delivery stop or mobile market drop), needs a call (today only), earlier event, more households. `cmd/neardate` holds the CLI and HTTP service.
+
+**Where Claude comes in:**
+- **Building it.** We built it with Claude Code. Claude turned the brief and MCFB staff's answers into rules. A second Claude model (Fable) reviewed the rules against the sample data and caught problems: the first rule set would have sent 1,537 lb to a 6-household pantry.
+- **Parallel work.** Parallel Claude subagents built each piece in its own branch, and we reviewed and merged them.
+- **Running it.** Office staff run it with Claude.
+- **No guessing.** Placement is an exact optimization, not an LLM guess, so the same exports always give the same, checkable list.
 
 ## What the food bank would need to use this
 

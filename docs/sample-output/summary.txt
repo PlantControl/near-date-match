@@ -1,0 +1,7 @@
+Run 2026-12-11, horizon 5 days, 20 shares/pallet, same-day cutoff 13:00 (assumption), mobile market cap 2 pallets (assumption)
+Offered: 1883 cases from 56 pallets (23 split), 3 offers need a call
+Overflow: move today 0 pallets / 0 cases; re-run tomorrow 0 pallets / 0 cases
+Food-safety check: 22 pallets
+At risk (open orders): 37 pallets / 145 cases, 2 act today (no delivery day left)
+Versus by hand (closest date first): optimizer placed 1883 cases, greedy 1883; overflow 0 vs 0 cases
+Wrote 6 files and 16 drafts to out. Staff approve every offer; nothing was sent.
