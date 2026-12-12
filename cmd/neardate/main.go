@@ -23,7 +23,8 @@ type command struct {
 }
 
 var commands = map[string]command{
-	"run": {"match near-date pallets to partner events and write CSVs", runCmd},
+	"run":   {"match near-date pallets to partner events; write CSVs, printout and drafts", runCmd},
+	"serve": {"serve the same match over HTTP (POST /v1/match)", serveCmd},
 }
 
 func main() { os.Exit(cli(os.Args[1:], os.Stdout, os.Stderr)) }
@@ -157,5 +158,5 @@ func printSummary(w io.Writer, r match.Result, g match.Baseline, sheets bool, ou
 	fmt.Fprintf(w, "At risk (open orders): %d pallets / %d cases\n", s.AtRiskPallets, s.AtRiskCases)
 	fmt.Fprintf(w, "Versus by hand (closest date first): optimizer placed %d cases, greedy %d; overflow %d vs %d cases\n",
 		s.OfferedCases, g.Placed, s.MoveTodayCases+s.RerunCases, g.Overflow)
-	fmt.Fprintf(w, "Wrote %d files to %s. Staff approve every offer; nothing was sent.\n", len(outputs), out)
+	fmt.Fprintf(w, "Wrote %d files and %d drafts to %s. Staff approve every offer; nothing was sent.\n", len(outputs), len(match.Drafts(r)), out)
 }
