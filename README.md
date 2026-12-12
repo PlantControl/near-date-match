@@ -147,7 +147,7 @@ pallet (shares) ──allowed link, cost──> event storage pool ──capacit
 - **Whole shares without integer programming.** The network is totally unimodular, so the optimum comes out in whole shares.
 - **Proof of optimality on every run.** `flow.Verify` re-checks each solution independently of the solver, with big-integer arithmetic: capacities, balances, the reported cost, and the reduced-cost condition on every arc. A failed check stops the run.
 
-**Size and speed** (`go test ./internal/match -run '^$' -bench BenchmarkRun`, Apple M1 Pro, including load, build, solve and verify):
+**Size and speed** (`go test ./internal/match -run '^$' -bench BenchmarkRun`, Apple M1 Pro; time covers build, solve and verify, with the CSVs already loaded):
 
 | Input | Pallets | Flow units (shares) | Nodes | Arcs | Time |
 |---|---|---|---|---|---|
