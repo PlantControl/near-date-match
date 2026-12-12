@@ -3,4 +3,4 @@ Offered: 80 cases from 4 pallets (0 split), 0 offers need a call
 Overflow: move today 0 pallets / 0 cases; re-run tomorrow 1 pallets / 20 cases
 Food-safety check: 2 pallets
 At risk (open orders): 1 pallets / 20 cases
-Wrote 4 files to OUT. Staff approve every offer; nothing was sent.
+Wrote 5 files to OUT. Staff approve every offer; nothing was sent.
