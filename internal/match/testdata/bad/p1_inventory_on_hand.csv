@@ -1,0 +1,3 @@
+pallet_id,item_code,item_description,category,storage,received_date,donation_date_on_record,sorted_on,date_on_label,est_days_left,est_basis,cases_on_hand,lbs,location,posted_to_portal,cases_on_open_orders
+R0,M1,MILK,Dairy,Refrigerated,2026-12-10,2026-12-10,,,0,label,20,800,C-01,yes,
+R1,M1,MILK,Dairy,Refrigerated,2026-12-10,2026-12-10,,,two,label,20,800,C-02,yes,0

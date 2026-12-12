@@ -1,0 +1,5 @@
+pallet_id,item_description,storage,location,est_days_left,est_basis,cases,approx_lbs,destinations,partner_id,event_date,distribution_type,start_time,gets_food_by,truck_today,flags,needs_call,reason
+R0,MILK,Refrigerated,C-01,0,label,20,800,1,P-01,2026-12-11,Pantry day,13:00,Delivery,yes,ship today,no,"Refrigerated, 0 days left: P-01 pantry day Fri Dec 11 13:00; has cold storage (1 pallet); truck already going."
+D1,BREAD,Dry,D-01,1,category shelf life (our estimate),20,400,1,P-01,2026-12-11,Pantry day,13:00,Delivery,yes,,no,"Dry, 1 day left: P-01 pantry day Fri Dec 11 13:00; has dry storage (1 pallet); truck already going."
+OV,CHICKEN,Frozen,F-02,1,label,20,900,1,P-04,2026-12-11,Pantry day,16:00,Delivery,no,ship today,no,"Frozen, 1 day left: P-04 pantry day Fri Dec 11 16:00; has cold storage (1 pallet)."
+R1,MILK,Refrigerated,C-02,1,label,20,800,1,P-03,2026-12-11,Mobile market,17:00,Delivery,no,needs added stop,no,"Refrigerated, 1 day left: P-03 mobile market Fri Dec 11 16:00; mobile market hands out off the truck."
