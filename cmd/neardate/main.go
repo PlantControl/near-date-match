@@ -68,6 +68,14 @@ var outputs = []output{
 	{"at_risk.csv", func(w io.Writer, r match.Result) error { return match.WriteFlaggedCSV(w, r.AtRisk) }},
 }
 
+// dirOutputs are folders of files written from a result.
+var dirOutputs = []struct {
+	name  string
+	write func(dir string, r match.Result) error
+}{
+	{"drafts", match.WriteDrafts},
+}
+
 func runCmd(args []string, stdout, stderr io.Writer) error {
 	def := match.DefaultParams()
 	p := def
@@ -106,6 +114,11 @@ func runCmd(args []string, stdout, stderr io.Writer) error {
 	}
 	for _, o := range outputs {
 		if err := writeFile(filepath.Join(*out, o.name), func(w io.Writer) error { return o.write(w, r) }); err != nil {
+			return err
+		}
+	}
+	for _, o := range dirOutputs {
+		if err := o.write(filepath.Join(*out, o.name), r); err != nil {
 			return err
 		}
 	}
