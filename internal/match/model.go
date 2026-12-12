@@ -53,8 +53,8 @@ type Unit struct {
 	ShipToday bool
 }
 
-// Slot is an open event with its partner. TruckToday means a run-date
-// delivery stop at or after 09:00 (truck bonus); OnSheetToday means any run-date stop.
+// Slot is an open event with its partner. TruckToday means a run-date event whose partner
+// has a run-date delivery stop at or after 09:00 (truck bonus); OnSheetToday means any run-date stop.
 type Slot struct {
 	Event        Event
 	Partner      Partner
@@ -261,7 +261,7 @@ func Build(in Input, p Params) (*Model, error) {
 			return nil, fmt.Errorf("calendar %s: unknown partner %s", e.Date.Format(dateLayout), e.PartnerID)
 		}
 		if EventOpen(e, p) {
-			m.Slots = append(m.Slots, Slot{Event: e, Partner: pt, OnSheetToday: onSheet[pt.ID], TruckToday: truck[pt.ID]})
+			m.Slots = append(m.Slots, Slot{Event: e, Partner: pt, OnSheetToday: onSheet[pt.ID], TruckToday: truck[pt.ID] && SameDate(e.Date, p.Date)})
 		}
 	}
 	sort.SliceStable(m.Slots, func(i, j int) bool {

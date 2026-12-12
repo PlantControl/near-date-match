@@ -94,7 +94,7 @@ func TestEligibilityRules(t *testing.T) {
 		}
 	}
 	for _, s := range m.Slots {
-		if want := s.Partner.ID == "P-01"; s.TruckToday != want {
+		if want := s.Partner.ID == "P-01" && SameDate(s.Event.Date, day("2026-12-11")); s.TruckToday != want {
 			t.Errorf("%s truck_today = %v", s.Partner.ID, s.TruckToday)
 		}
 		if want := s.Partner.ID == "P-01" || s.Partner.ID == "P-04"; s.OnSheetToday != want {
@@ -240,7 +240,7 @@ func TestTruckBonus(t *testing.T) {
 	base := Input{
 		Pallets:  []Pallet{pallet("A", Refrigerated, 2, 20, 0)},
 		Partners: []Partner{big, small},
-		Events:   []Event{event("2026-12-12", "P-BIG", "Pantry day", 300), event("2026-12-12", "P-SMALL", "Pantry day", 10)},
+		Events:   []Event{event("2026-12-11", "P-BIG", "Pantry day", 300), event("2026-12-11", "P-SMALL", "Pantry day", 10)},
 	}
 	for _, tc := range []struct {
 		window, want string
@@ -352,11 +352,26 @@ func TestTruckBeatsCall(t *testing.T) {
 	in := Input{
 		Pallets:  []Pallet{pallet("A", Refrigerated, 2, 20, 0)},
 		Partners: []Partner{call, yes},
-		Events:   []Event{event("2026-12-12", "P-CALL", "Pantry day", 10), event("2026-12-12", "P-YES", "Pantry day", 300)},
+		Events:   []Event{event("2026-12-11", "P-CALL", "Pantry day", 10), event("2026-12-11", "P-YES", "Pantry day", 300)},
 		Stops:    []Stop{{Date: day("2026-12-11"), StopType: Delivery, Who: "P-CALL", Window: "10:00-12:00"}},
 	}
 	r := mustRun(t, in, DefaultParams())
 	if len(r.Offers) != 1 || r.Offers[0].Partner.ID != "P-CALL" || !r.Offers[0].NeedsCall || !r.Offers[0].TruckToday {
+		t.Errorf("offers = %+v", r.Offers)
+	}
+}
+
+func TestTruckOnlyToday(t *testing.T) {
+	big, small := partner("P-BIG", 1, 0), partner("P-SMALL", 1, 0)
+	small.GetsFoodBy = Delivery
+	in := Input{
+		Pallets:  []Pallet{pallet("A", Refrigerated, 2, 20, 0)},
+		Partners: []Partner{big, small},
+		Events:   []Event{event("2026-12-12", "P-BIG", "Pantry day", 300), event("2026-12-12", "P-SMALL", "Pantry day", 10)},
+		Stops:    []Stop{{Date: day("2026-12-11"), StopType: Delivery, Who: "P-SMALL", Window: "10:00-12:00"}},
+	}
+	r := mustRun(t, in, DefaultParams())
+	if len(r.Offers) != 1 || r.Offers[0].Partner.ID != "P-BIG" || r.Offers[0].TruckToday {
 		t.Errorf("offers = %+v", r.Offers)
 	}
 }
