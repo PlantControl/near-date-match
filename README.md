@@ -3,6 +3,7 @@
 **Team:** to be named
 **Problem:** Near-date food
 **Built at:** Houston Claude Code Impact Lab, December 12, 2026
+**Demo video (1:49):** https://github.com/PlantControl/near-date-match/releases/download/demo-video/near-date-match-demo.mp4
 
 ## In one line
 
