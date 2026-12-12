@@ -345,3 +345,49 @@ func TestSample(t *testing.T) {
 		}
 	}
 }
+
+func TestTruckBeatsCall(t *testing.T) {
+	call, yes := partner("P-CALL", 1, 0), partner("P-YES", 1, 0)
+	call.SameDay, call.GetsFoodBy = SameDayCallFirst, Delivery
+	in := Input{
+		Pallets:  []Pallet{pallet("A", Refrigerated, 2, 20, 0)},
+		Partners: []Partner{call, yes},
+		Events:   []Event{event("2026-12-12", "P-CALL", "Pantry day", 10), event("2026-12-12", "P-YES", "Pantry day", 300)},
+		Stops:    []Stop{{Date: day("2026-12-11"), StopType: Delivery, Who: "P-CALL", Window: "10:00-12:00"}},
+	}
+	r := mustRun(t, in, DefaultParams())
+	if len(r.Offers) != 1 || r.Offers[0].Partner.ID != "P-CALL" || !r.Offers[0].NeedsCall || !r.Offers[0].TruckToday {
+		t.Errorf("offers = %+v", r.Offers)
+	}
+}
+
+func TestScale(t *testing.T) {
+	var in Input
+	for i := range 120 {
+		pt := partner(fmt.Sprintf("P-%04d", i), 6, 6)
+		pt.HasFreezer = true
+		pt.SameDay = []SameDay{SameDayYes, SameDayCallFirst, SameDayUnknown}[i%3]
+		in.Partners = append(in.Partners, pt)
+		for d := range 2 {
+			in.Events = append(in.Events, event(day("2026-12-11").AddDate(0, 0, (i+3*d)%6).Format(dateLayout), pt.ID, "Pantry day", i*3))
+		}
+		if i%4 == 0 {
+			in.Stops = append(in.Stops, Stop{Date: day("2026-12-11"), StopType: Delivery, Who: pt.ID, Window: "10:00-12:00"})
+		}
+	}
+	storages := []Storage{Refrigerated, Frozen, Dry}
+	for i := range 1000 {
+		in.Pallets = append(in.Pallets, pallet(fmt.Sprintf("U%04d", i), storages[i%3], 5-i%6/2, 40, 0))
+	}
+	p := DefaultParams()
+	if _, err := newWeights(int64(1000*p.SharesPerPallet+1), p.Horizon); err == nil {
+		t.Fatal("share-bound weights should overflow at this size")
+	}
+	if _, err := newWeights(1000, p.Horizon); err != nil {
+		t.Fatalf("k = 1000: %v", err)
+	}
+	s := mustRun(t, in, p).Summary()
+	if s.OfferedPallets != 1000 || s.OfferedCases != 40000 {
+		t.Errorf("summary = %+v", s)
+	}
+}
