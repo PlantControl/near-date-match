@@ -197,22 +197,38 @@ func TruckPartners(stops []Stop, date time.Time) (onSheet, truck map[string]bool
 
 const hhCap = 500
 
-type weights struct{ truck, day, call, overflow int64 }
+type weights struct{ day, call, truck, overflow int64 }
 
-// newWeights makes each cost tier outweigh the whole sum of the tiers below it.
-func newWeights(totalShares int64, horizon int) (weights, error) {
-	n := float64(totalShares + 1)
-	h := float64(horizon)
-	hh := float64(hhCap / 10)
-	truck := hh*n + 1
-	day := (truck+hh)*n + 1
-	call := (day*h+truck+hh)*n + 1
-	overflow := (call+day*h+truck+hh)*n + 1
-	if overflow*(h+1) > 1e18 {
-		return weights{}, errors.New("too many pallets for exact ranking; lower shares per pallet or horizon")
+// newWeights makes each cost tier outweigh k times the per-share range of the
+// tiers below it. Any two flows differ by simple residual cycles, and a simple
+// cycle uses at most k = min(units, pools+1) option arcs each way, so k (not
+// total shares) is enough for exact lexicographic ranking.
+func newWeights(k int64, horizon int) (weights, error) {
+	h, hh := int64(horizon), int64(hhCap/10)
+	var bad bool
+	mulAdd := func(a, b, c int64) int64 {
+		if bad || (b > 0 && a > (costLimit-c)/b) {
+			bad = true
+			return 0
+		}
+		return a*b + c
 	}
-	return weights{int64(truck), int64(day), int64(call), int64(overflow)}, nil
+	var w weights
+	w.day = mulAdd(k, hh, 1)
+	below := mulAdd(h, w.day, hh)
+	w.call = mulAdd(k, below, 1)
+	below = mulAdd(1, w.call, below)
+	w.truck = mulAdd(k, below, 1)
+	below = mulAdd(1, w.truck, below)
+	w.overflow = mulAdd(k, below, 1)
+	mulAdd(w.overflow, h+1, 0)
+	if bad {
+		return weights{}, errors.New("too many pallets for exact ranking; lower horizon or split the run")
+	}
+	return w, nil
 }
+
+const costLimit = int64(1e18)
 
 func (w weights) offer(off int, needsCall, truck bool, households int) int64 {
 	c := int64(off)*w.day + int64(hhCap-min(max(households, 0), hhCap))/10
@@ -258,12 +274,9 @@ func Build(in Input, p Params) (*Model, error) {
 		}
 		return a.PartnerID < b.PartnerID
 	})
-	var total int64
 	for _, pl := range in.Pallets {
 		if IsSupply(pl, p) {
-			u := Unit{Pallet: pl, DaysLeft: *pl.EstDaysLeft, Free: pl.Free(), Shares: SupplyShares(pl, p.SharesPerPallet)}
-			m.Units = append(m.Units, u)
-			total += u.Shares
+			m.Units = append(m.Units, Unit{Pallet: pl, DaysLeft: *pl.EstDaysLeft, Free: pl.Free(), Shares: SupplyShares(pl, p.SharesPerPallet)})
 		}
 	}
 	sort.SliceStable(m.Units, func(i, j int) bool {
@@ -272,10 +285,12 @@ func Build(in Input, p Params) (*Model, error) {
 		}
 		return m.Units[i].Pallet.ID < m.Units[j].Pallet.ID
 	})
-	w, err := newWeights(total, p.Horizon)
-	if err != nil {
-		return nil, err
+	type tiers struct {
+		off         int
+		call, truck bool
+		households  int
 	}
+	var ts []tiers
 	pools := map[[2]int]int{}
 	for ui := range m.Units {
 		u := &m.Units[ui]
@@ -297,14 +312,21 @@ func Build(in Input, p Params) (*Model, error) {
 			}
 			off := dayOffset(p.Date, s.Event.Date)
 			nc := NeedsCall(s.Partner)
-			m.Options = append(m.Options, Option{
-				Unit: ui, Slot: si, Pool: pi, NeedsCall: nc,
-				Cost: w.offer(off, nc, s.TruckToday, s.Event.ExpectedHouseholds),
-			})
+			m.Options = append(m.Options, Option{Unit: ui, Slot: si, Pool: pi, NeedsCall: nc})
+			ts = append(ts, tiers{off, nc, s.TruckToday, s.Event.ExpectedHouseholds})
 			if off > 0 {
 				u.ShipToday = false
 			}
 		}
+	}
+	w, err := newWeights(int64(min(len(m.Units), len(m.Pools)+1)), p.Horizon)
+	if err != nil {
+		return nil, err
+	}
+	for i, t := range ts {
+		m.Options[i].Cost = w.offer(t.off, t.call, t.truck, t.households)
+	}
+	for _, u := range m.Units {
 		m.OverflowCost = append(m.OverflowCost, w.overflow*int64(p.Horizon+1-u.DaysLeft))
 	}
 	for ui := range m.Units {
