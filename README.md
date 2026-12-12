@@ -7,6 +7,8 @@ Matches short-life pallets to partner distributions for the Montgomery County Fo
 - `cmd/neardate`: command-line tool
 - `internal/flow`: exact min-cost flow and assignment solver
 - `internal/int128`: 128-bit integer arithmetic used by the solver
+- `data/sample`: invented sample exports from MCFB, columns in its README
+- `docs/brief.md`: the problem brief; `docs/hackathon`: submitting and judging
 
 `internal/flow` and `internal/int128` are copied from `or-solver-kit` (commit d876045) with their tests and fixtures.
 
