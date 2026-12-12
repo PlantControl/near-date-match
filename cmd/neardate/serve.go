@@ -209,7 +209,7 @@ func writeJSON(w io.Writer, r match.Result, g match.Baseline) error {
 			"offered_cases": s.OfferedCases, "offered_pallets": s.OfferedPallets, "split_pallets": s.SplitPallets,
 			"need_call": s.NeedCall, "move_today_pallets": s.MoveTodayPallets, "move_today_cases": s.MoveTodayCases,
 			"rerun_pallets": s.RerunPallets, "rerun_cases": s.RerunCases, "check": s.Check,
-			"at_risk_pallets": s.AtRiskPallets, "at_risk_cases": s.AtRiskCases,
+			"at_risk_pallets": s.AtRiskPallets, "at_risk_cases": s.AtRiskCases, "at_risk_act_today": s.AtRiskActToday,
 			"greedy_placed_cases": g.Placed, "greedy_overflow_cases": g.Overflow,
 		},
 	}

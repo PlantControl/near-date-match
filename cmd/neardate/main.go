@@ -66,7 +66,7 @@ var outputs = []output{
 	{"offers.csv", func(w io.Writer, r match.Result) error { return match.WriteOffersCSV(w, r.Offers) }},
 	{"overflow.csv", func(w io.Writer, r match.Result) error { return match.WriteOverflowCSV(w, r.Overflow) }},
 	{"check.csv", func(w io.Writer, r match.Result) error { return match.WriteFlaggedCSV(w, r.Check) }},
-	{"at_risk.csv", func(w io.Writer, r match.Result) error { return match.WriteFlaggedCSV(w, r.AtRisk) }},
+	{"at_risk.csv", func(w io.Writer, r match.Result) error { return match.WriteAtRiskCSV(w, r.AtRisk) }},
 	{"printout.html", match.WritePrintoutHTML},
 	{"fifo_flags.csv", func(w io.Writer, r match.Result) error { return match.WriteFIFOFlagsCSV(w, r.FIFO) }},
 }
@@ -150,12 +150,12 @@ func printSummary(w io.Writer, r match.Result, g match.Baseline, sheets bool, ou
 	fmt.Fprintf(w, "Run %s, horizon %d days, %d shares/pallet, same-day cutoff %s (assumption), mobile market cap %d pallets (assumption)\n",
 		p.Date.Format(time.DateOnly), p.Horizon, p.SharesPerPallet, p.SameDayCutoff, p.MobileExtraPallets)
 	if !sheets {
-		fmt.Fprintln(w, "No delivery sheet found: truck_today is no everywhere.")
+		fmt.Fprintln(w, "No delivery sheet found: truck_today only for mobile market drops.")
 	}
 	fmt.Fprintf(w, "Offered: %d cases from %d pallets (%d split), %d offers need a call\n", s.OfferedCases, s.OfferedPallets, s.SplitPallets, s.NeedCall)
 	fmt.Fprintf(w, "Overflow: move today %d pallets / %d cases; re-run tomorrow %d pallets / %d cases\n", s.MoveTodayPallets, s.MoveTodayCases, s.RerunPallets, s.RerunCases)
 	fmt.Fprintf(w, "Food-safety check: %d pallets\n", s.Check)
-	fmt.Fprintf(w, "At risk (open orders): %d pallets / %d cases\n", s.AtRiskPallets, s.AtRiskCases)
+	fmt.Fprintf(w, "At risk (open orders): %d pallets / %d cases, %d act today (no delivery day left)\n", s.AtRiskPallets, s.AtRiskCases, s.AtRiskActToday)
 	fmt.Fprintf(w, "Versus by hand (closest date first): optimizer placed %d cases, greedy %d; overflow %d vs %d cases\n",
 		s.OfferedCases, g.Placed, s.MoveTodayCases+s.RerunCases, g.Overflow)
 	fmt.Fprintf(w, "Wrote %d files and %d drafts to %s. Staff approve every offer; nothing was sent.\n", len(outputs), len(match.Drafts(r)), out)

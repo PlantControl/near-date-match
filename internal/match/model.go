@@ -54,7 +54,8 @@ type Unit struct {
 }
 
 // Slot is an open event with its partner. TruckToday means a run-date event whose partner
-// has a run-date delivery stop at or after 09:00 (truck bonus); OnSheetToday means any run-date stop.
+// has a run-date delivery stop at or after 09:00, or a run-date mobile market (the truck
+// drops food there), and gets the truck bonus; OnSheetToday means any run-date stop.
 type Slot struct {
 	Event        Event
 	Partner      Partner
@@ -144,9 +145,10 @@ func Eligible(pl Pallet, daysLeft int, e Event, pt Partner, p Params) bool {
 	}
 }
 
-// NeedsCall reports whether staff must call before offering.
-func NeedsCall(pt Partner) bool {
-	return pt.SameDay == SameDayCallFirst || pt.SameDay == SameDayUnknown
+// NeedsCall reports whether staff must call before offering event e: "call first" or
+// blank same-day answers, for run-date events only.
+func NeedsCall(pt Partner, e Event, p Params) bool {
+	return SameDate(e.Date, p.Date) && (pt.SameDay == SameDayCallFirst || pt.SameDay == SameDayUnknown)
 }
 
 // PoolFor returns the capacity kind and cap, in shares, an event offers for storage s.
@@ -261,7 +263,9 @@ func Build(in Input, p Params) (*Model, error) {
 			return nil, fmt.Errorf("calendar %s: unknown partner %s", e.Date.Format(dateLayout), e.PartnerID)
 		}
 		if EventOpen(e, p) {
-			m.Slots = append(m.Slots, Slot{Event: e, Partner: pt, OnSheetToday: onSheet[pt.ID], TruckToday: truck[pt.ID] && SameDate(e.Date, p.Date)})
+			today := SameDate(e.Date, p.Date)
+			m.Slots = append(m.Slots, Slot{Event: e, Partner: pt, OnSheetToday: onSheet[pt.ID],
+				TruckToday: today && (truck[pt.ID] || e.Type == MobileMarket)})
 		}
 	}
 	sort.SliceStable(m.Slots, func(i, j int) bool {
@@ -311,7 +315,7 @@ func Build(in Input, p Params) (*Model, error) {
 				m.Pools = append(m.Pools, Pool{Slot: si, Kind: kind, Cap: cap})
 			}
 			off := dayOffset(p.Date, s.Event.Date)
-			nc := NeedsCall(s.Partner)
+			nc := NeedsCall(s.Partner, s.Event, p)
 			m.Options = append(m.Options, Option{Unit: ui, Slot: si, Pool: pi, NeedsCall: nc})
 			ts = append(ts, tiers{off, nc, s.TruckToday, s.Event.ExpectedHouseholds})
 			if off > 0 {

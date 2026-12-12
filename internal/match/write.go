@@ -61,13 +61,25 @@ func WriteOverflowCSV(w io.Writer, rows []Overflow) error {
 	})
 }
 
-// FlaggedHeader is the check.csv and at_risk.csv header.
+// FlaggedHeader is the check.csv header.
 var FlaggedHeader = append(append([]string{}, palletCols...), "cases_on_hand", "cases_on_open_orders", "why")
 
-// WriteFlaggedCSV writes check or at-risk rows in order.
+// WriteFlaggedCSV writes check rows in order.
 func WriteFlaggedCSV(w io.Writer, rows []Flagged) error {
 	return writeCSV(w, FlaggedHeader, len(rows), func(i int) []string {
 		f := rows[i]
 		return append(palletRow(f.Pallet), strconv.Itoa(f.Pallet.CasesOnHand), strconv.Itoa(f.Pallet.OpenOrderCases), f.Why)
+	})
+}
+
+// AtRiskHeader is the at_risk.csv header.
+var AtRiskHeader = append(append([]string{}, FlaggedHeader...), "operating_days_left", "act_today")
+
+// WriteAtRiskCSV writes at-risk rows in order.
+func WriteAtRiskCSV(w io.Writer, rows []AtRisk) error {
+	return writeCSV(w, AtRiskHeader, len(rows), func(i int) []string {
+		a := rows[i]
+		return append(palletRow(a.Pallet), strconv.Itoa(a.Pallet.CasesOnHand), strconv.Itoa(a.Pallet.OpenOrderCases), a.Why,
+			strconv.Itoa(a.OperatingDaysLeft), yesNo(a.ActToday))
 	})
 }

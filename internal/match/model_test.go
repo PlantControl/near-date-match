@@ -2,6 +2,7 @@ package match
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -94,7 +95,7 @@ func TestEligibilityRules(t *testing.T) {
 		}
 	}
 	for _, s := range m.Slots {
-		if want := s.Partner.ID == "P-01" && SameDate(s.Event.Date, day("2026-12-11")); s.TruckToday != want {
+		if want := (s.Partner.ID == "P-01" || s.Partner.ID == "P-03") && SameDate(s.Event.Date, day("2026-12-11")); s.TruckToday != want {
 			t.Errorf("%s truck_today = %v", s.Partner.ID, s.TruckToday)
 		}
 		if want := s.Partner.ID == "P-01" || s.Partner.ID == "P-04"; s.OnSheetToday != want {
@@ -225,8 +226,9 @@ func TestHalfPalletAndMobileCaps(t *testing.T) {
 	var total int
 	for _, o := range r.Offers {
 		total += o.Cases
-		if o.Partner.ID == "M-1" && !strings.Contains(strings.Join(o.Flags, ";"), "needs added stop") {
-			t.Errorf("mobile delivery partner without truck should need a stop: %v", o.Flags)
+		if o.Partner.ID == "M-1" && (!o.TruckToday || strings.Contains(strings.Join(o.Flags, ";"), "needs added stop") ||
+			!strings.Contains(o.Reason, "truck already going (mobile market drop)")) {
+			t.Errorf("run-date mobile market is a truck already going: %+v", o)
 		}
 	}
 	if total != 30 {
@@ -340,7 +342,7 @@ func TestSample(t *testing.T) {
 	}
 	in.Stops = nil
 	for _, o := range mustRun(t, in, p).Offers {
-		if o.TruckToday {
+		if o.TruckToday && o.Event.Type != MobileMarket {
 			t.Fatalf("truck_today without delivery sheets: %+v", o)
 		}
 	}
@@ -404,5 +406,79 @@ func TestScale(t *testing.T) {
 	s := mustRun(t, in, p).Summary()
 	if s.OfferedPallets != 1000 || s.OfferedCases != 40000 {
 		t.Errorf("summary = %+v", s)
+	}
+}
+
+func TestCallFirstOnlyToday(t *testing.T) {
+	call, no := partner("P-CALL", 1, 0), partner("P-NO", 1, 0)
+	call.SameDay, no.SameDay = SameDayCallFirst, SameDayNo
+	in := Input{
+		Pallets:  []Pallet{pallet("A", Refrigerated, 2, 20, 0), pallet("B", Refrigerated, 2, 20, 0)},
+		Partners: []Partner{call, no},
+		Events: []Event{event("2026-12-11", "P-CALL", "Pantry day", 10),
+			event("2026-12-12", "P-CALL", "Pantry day", 10), event("2026-12-12", "P-NO", "Pantry day", 10)},
+	}
+	m, err := Build(in, DefaultParams())
+	if err != nil {
+		t.Fatal(err)
+	}
+	opts := optionKeys(m)
+	today, call12, no12 := opts["A>P-CALL 2026-12-11 16:00"], opts["A>P-CALL 2026-12-12 16:00"], opts["A>P-NO 2026-12-12 16:00"]
+	if !today.NeedsCall || call12.NeedsCall || no12.NeedsCall || call12.Cost != no12.Cost {
+		t.Errorf("today %+v, call tomorrow %+v, no tomorrow %+v", today, call12, no12)
+	}
+	r := mustRun(t, in, DefaultParams())
+	for _, d := range Drafts(r) {
+		calls := slices.ContainsFunc(r.Offers, func(o Offer) bool { return o.Partner.ID == d.PartnerID && o.NeedsCall })
+		if strings.Contains(d.Text, "CALL FIRST") != calls {
+			t.Errorf("%s draft CALL FIRST = %v, want %v", d.PartnerID, !calls, calls)
+		}
+	}
+}
+
+func TestActToday(t *testing.T) {
+	for _, tc := range []struct {
+		run       string
+		days, ops int
+		act       bool
+	}{
+		{"2026-12-11", 0, 0, true},
+		{"2026-12-11", 1, 1, false},
+		{"2026-12-11", 2, 1, false},
+		{"2026-12-12", 1, 0, true},
+		{"2026-12-12", 2, 1, false},
+	} {
+		p := DefaultParams()
+		p.Date = day(tc.run)
+		in := Input{Pallets: []Pallet{pallet("A", Dry, tc.days, 20, 5)}}
+		r := mustRun(t, in, p)
+		if len(r.AtRisk) != 1 {
+			t.Fatalf("%s %d: at risk = %+v", tc.run, tc.days, r.AtRisk)
+		}
+		a := r.AtRisk[0]
+		if a.OperatingDaysLeft != tc.ops || a.ActToday != tc.act || strings.Contains(a.Why, "move today") != tc.act {
+			t.Errorf("%s %d days: %+v", tc.run, tc.days, a)
+		}
+		if got := r.Summary().AtRiskActToday; got != map[bool]int{true: 1}[tc.act] {
+			t.Errorf("%s %d days: summary act today = %d", tc.run, tc.days, got)
+		}
+	}
+}
+
+func TestMobileTruckOnlyToday(t *testing.T) {
+	mob := Partner{ID: "M-1", Type: "Mobile market host", GetsFoodBy: Delivery, SameDay: SameDayYes}
+	in := Input{
+		Pallets:  []Pallet{pallet("A", Dry, 2, 20, 0)},
+		Partners: []Partner{mob},
+		Events:   []Event{event("2026-12-11", "M-1", MobileMarket, 10), event("2026-12-12", "M-1", MobileMarket, 10)},
+	}
+	m, err := Build(in, DefaultParams())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range m.Slots {
+		if want := SameDate(s.Event.Date, day("2026-12-11")); s.TruckToday != want {
+			t.Errorf("%s truck_today = %v", s.Event.Date.Format(dateLayout), s.TruckToday)
+		}
 	}
 }
