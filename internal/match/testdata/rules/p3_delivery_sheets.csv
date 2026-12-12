@@ -1,0 +1,5 @@
+date,driver,stop_type,who,order_no,time_partner_chose,window_given,pallets_dry,pallets_refrigerated,pallets_frozen,stop_order,truck,handwritten_note
+2026-12-11,Driver A,Delivery,P-01,SO1,09:30,09:00-11:00,1,0,0,,,
+2026-12-11,Driver A,Delivery,P-04,SO2,07:30,07:00-09:00,1,0,0,,,
+2026-12-10,Driver A,Delivery,P-03,SO3,10:30,10:00-12:00,1,0,0,,,
+2026-12-11,Driver E,Store pickup,S-01,,,afternoon,,,,,,

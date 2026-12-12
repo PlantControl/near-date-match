@@ -1,0 +1,8 @@
+pallet_id,item_code,item_description,category,storage,received_date,donation_date_on_record,sorted_on,date_on_label,est_days_left,est_basis,cases_on_hand,lbs,location,posted_to_portal,cases_on_open_orders
+R0,M1,MILK,Dairy,Refrigerated,2026-12-10,2026-12-10,,2026-12-11,0,label,20,800,C-01,yes,
+R1,M1,MILK,Dairy,Refrigerated,2026-12-10,2026-12-10,,2026-12-12,1,label,20,800,C-02,yes,0
+F2,F1,CHICKEN,Meat,Frozen,2026-12-10,2026-12-10,,,2,category shelf life (our estimate),20,900,F-01,no,0
+D1,B1,BREAD,Bakery,Dry,2026-12-10,2026-12-10,,,1,category shelf life (our estimate),20,400,D-01,yes,0
+X9,B1,BREAD,Bakery,Dry,2026-12-10,2026-12-10,,,,n/a,20,400,D-02,yes,0
+XN,B1,BREAD,Bakery,Dry,2026-12-01,2026-12-01,,,-2,category shelf life (our estimate),20,400,D-03,yes,5
+AR,M1,MILK,Dairy,Refrigerated,2026-12-10,2026-12-10,,,3,label,20,800,C-03,yes,20
