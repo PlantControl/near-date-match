@@ -1,0 +1,13 @@
+pallet_id,item_code,item_description,category,storage,received_date,donation_date_on_record,sorted_on,date_on_label,est_days_left,est_basis,cases_on_hand,lbs,location,posted_to_portal,cases_on_open_orders
+S1,A,APPLES,Produce,Dry,2026-12-01,2026-12-01,2026-12-09,,6,sort date,20,400,D-01,yes,0
+A2,A,APPLES,Produce,Dry,2026-12-05,2026-12-05,,,2,category shelf life (our estimate),20,400,D-02,yes,0
+B1,B,BREAD,Bakery,Dry,2026-12-01,2026-12-01,,,1,category shelf life (our estimate),20,400,D-03,yes,0
+B2,B,BREAD,Bakery,Dry,2026-12-05,2026-12-05,,,4,category shelf life (our estimate),20,400,D-04,yes,0
+C1,C,CARROTS,Produce,Dry,2026-12-01,2026-12-01,2026-12-03,,1,sort date,20,400,D-05,yes,0
+C2,C,CARROTS,Produce,Dry,2026-12-05,2026-12-05,,,5,category shelf life (our estimate),20,400,D-06,yes,0
+D1,D,DELI MIX,Deli,Refrigerated,2026-12-06,2026-12-06,2026-12-08,,1,sort date,20,400,C-01,yes,0
+D2,D,DELI MIX,Deli,Refrigerated,2026-12-02,2026-12-02,,,7,label,20,400,C-02,yes,0
+E1,E,EGGS,Dairy,Refrigerated,2026-12-01,2026-12-01,2026-12-09,,,n/a,20,400,C-03,yes,0
+E2,E,EGGS,Dairy,Refrigerated,2026-12-05,2026-12-05,,,2,label,20,400,C-04,yes,0
+G1,G,GREENS,Produce,Refrigerated,2026-12-02,2026-12-02,2026-12-04,,3,sort date,20,400,C-05,yes,0
+G2,G,GREENS,Produce,Refrigerated,2026-12-01,2026-12-01,,,3,label,20,400,C-06,yes,0

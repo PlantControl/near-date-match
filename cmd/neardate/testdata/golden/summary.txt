@@ -4,4 +4,4 @@ Overflow: move today 0 pallets / 0 cases; re-run tomorrow 1 pallets / 20 cases
 Food-safety check: 2 pallets
 At risk (open orders): 1 pallets / 20 cases
 Versus by hand (closest date first): optimizer placed 80 cases, greedy 80; overflow 20 vs 20 cases
-Wrote 4 files to OUT. Staff approve every offer; nothing was sent.
+Wrote 5 files to OUT. Staff approve every offer; nothing was sent.

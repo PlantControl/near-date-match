@@ -56,6 +56,7 @@ type Result struct {
 	Overflow []Overflow
 	Check    []Flagged
 	AtRisk   []Flagged
+	FIFO     []FIFOFlag
 }
 
 // Run builds the model, solves it as a min-cost flow and verifies the solution.
@@ -125,6 +126,7 @@ func Run(in Input, p Params) (Result, error) {
 	}
 	sortFlagged(r.Check)
 	sortFlagged(r.AtRisk)
+	r.FIFO = FIFOFlags(in.Pallets)
 	return r, nil
 }
 
