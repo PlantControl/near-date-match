@@ -1,0 +1,2 @@
+pallet_id,item_description,storage,location,est_days_left,est_basis,cases_on_hand,cases_on_open_orders,why
+AR,MILK,Refrigerated,C-03,3,label,20,20,"20 case(s) on open orders, 3 day(s) left; export has no delivery date"

@@ -235,9 +235,16 @@ func fit(pool Pool, pt Partner) string {
 	case MobilePool:
 		return "mobile market hands out off the truck"
 	case DryPool:
-		return fmt.Sprintf("has dry storage (%g pallets)", pt.DryPallets)
+		return "has dry storage (" + palletCount(pt.DryPallets) + ")"
 	}
-	return fmt.Sprintf("has cold storage (%g pallets)", pt.ColdPallets)
+	return "has cold storage (" + palletCount(pt.ColdPallets) + ")"
+}
+
+func palletCount(n float64) string {
+	if n == 1 {
+		return "1 pallet"
+	}
+	return fmt.Sprintf("%g pallets", n)
 }
 
 func (m *Model) overflow(ui, cases int) Overflow {
