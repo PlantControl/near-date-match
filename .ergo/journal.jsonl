@@ -40,3 +40,6 @@
 {"version":1,"task_id":"WBRZKB","kind":"claim","at":"2026-12-12T18:40:17.403891Z","agent":"coordinator@wt-serve"}
 {"version":1,"task_id":"KYAWOE","kind":"done","at":"2026-12-12T18:45:21.772655Z","agent":"coordinator@wt-weights","text":"Truck above call penalty; 18 truck_today rows on sample"}
 {"version":1,"task_id":"OVE7MA","kind":"done","at":"2026-12-12T18:45:21.798089Z","agent":"coordinator@wt-weights","text":"Bounded lexicographic weights; 1000 pallets in ~0.57s"}
+{"version":1,"task_id":"H2MTUY","kind":"claim","at":"2026-12-12T18:46:52.39626Z","agent":"coordinator@fable-research"}
+{"version":1,"task_id":"ZW5LUB","kind":"done","at":"2026-12-12T18:48:01.720447Z","agent":"coordinator@wt-serve","text":"serve: /v1/match JSON/CSV/HTML, /healthz; byte-identical to CLI; httptest cases"}
+{"version":1,"task_id":"WBRZKB","kind":"block","at":"2026-12-12T18:48:01.746836Z","agent":"coordinator@wt-serve","text":"Dockerfile + README merged. Open: docker build not run (daemon down; static linux builds OK); human README review (owner, person-decides)"}
