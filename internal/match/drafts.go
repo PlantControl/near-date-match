@@ -61,10 +61,6 @@ func draftText(p Params, offers []Offer) string {
 
 func getsThere(o Offer) string {
 	switch {
-	case o.TruckToday:
-		return "on the MCFB truck already coming to you today"
-	case slices.Contains(o.Flags, "needs added stop"):
-		return "MCFB would add a stop for you on today's truck"
 	case slices.Contains(o.Flags, "partner pickup today"):
 		return "your pickup at the MCFB dock today"
 	case o.Partner.GetsFoodBy == DockPickup:

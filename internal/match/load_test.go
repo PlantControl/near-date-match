@@ -10,7 +10,7 @@ func TestLoadRulesFixture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(in.Pallets) != 8 || len(in.Partners) != 8 || len(in.Events) != 12 || len(in.Stops) != 4 {
+	if len(in.Pallets) != 8 || len(in.Partners) != 9 || len(in.Events) != 15 || len(in.Stops) != 4 {
 		t.Fatalf("got %d pallets, %d partners, %d events, %d stops", len(in.Pallets), len(in.Partners), len(in.Events), len(in.Stops))
 	}
 	byID := map[string]Pallet{}

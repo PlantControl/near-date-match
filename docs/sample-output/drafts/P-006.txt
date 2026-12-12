@@ -5,12 +5,20 @@ Subject: Near-date food offer from MCFB, Fri Dec 11
 
 MCFB has short-life food for your upcoming distribution. It needs to go out soon:
 
-- DELI MEALS ASST (Refrigerated, pallet PID487697), 21 cases, about 420 lbs, 3 days left, for your pantry day Sat Dec 12 09:00.
-  Getting there: your pickup at the MCFB dock.
-  Shared: this pallet is split with 1 other partner; these cases are your part.
-- MIXED PRODUCE BOX (Refrigerated, pallet PID487135), 2 cases, about 57 lbs, 4 days left, for your pantry day Sat Dec 12 09:00.
+- DELI MEALS ASST (Refrigerated, pallet PID487686), 15 cases, about 292 lbs, 2 days left, for your pantry day Sat Dec 12 09:00.
   Getting there: your pickup at the MCFB dock.
   Shared: this pallet is split with 2 other partners; these cases are your part.
+- MIXED PRODUCE BOX (Refrigerated, pallet PID487135), 6 cases, about 170 lbs, 4 days left, for your pantry day Sat Dec 12 09:00.
+  Getting there: your pickup at the MCFB dock.
+  Shared: this pallet is split with 1 other partner; these cases are your part.
+- MIXED PRODUCE BOX (Refrigerated, pallet PID487150), 8 cases, about 239 lbs, 4 days left, for your pantry day Sat Dec 12 09:00.
+  Getting there: your pickup at the MCFB dock.
+- SALAD MIX BAGGED (Refrigerated, pallet PID487357), 17 cases, about 152 lbs, 4 days left, for your pantry day Sat Dec 12 09:00.
+  Getting there: your pickup at the MCFB dock.
+  Shared: this pallet is split with 1 other partner; these cases are your part.
+- MIXED PRODUCE BOX (Refrigerated, pallet PID487170), 16 cases, about 447 lbs, 5 days left, for your pantry day Sat Dec 12 09:00.
+  Getting there: your pickup at the MCFB dock.
+  Shared: this pallet is split with 1 other partner; these cases are your part.
 
 Please confirm by ____ (time) whether you can take this. If we don't hear back, we will offer it to another partner.
 

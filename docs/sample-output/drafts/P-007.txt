@@ -5,20 +5,17 @@ Subject: Near-date food offer from MCFB, Fri Dec 11
 
 MCFB has short-life food for your upcoming distribution. It needs to go out soon:
 
-- MIXED PRODUCE BOX (Refrigerated, pallet PID487162), 7 cases, about 203 lbs, 1 day left, for your pantry day Sat Dec 12 16:00.
+- MIXED PRODUCE BOX (Refrigerated, pallet PID487141), 22 cases, about 609 lbs, 1 day left, for your pantry day Sat Dec 12 16:00.
   Getting there: your pickup at the MCFB dock.
-  Shared: this pallet is split with 2 other partners; these cases are your part.
-- BERRIES ASST CLAMSHELL (Refrigerated, pallet PID487394), 16 cases, about 163 lbs, 2 days left, for your pantry day Sat Dec 12 16:00.
-  Getting there: your pickup at the MCFB dock.
-  Shared: this pallet is split with 2 other partners; these cases are your part.
-- DELI MEALS ASST (Refrigerated, pallet PID487686), 48 cases, about 934 lbs, 2 days left, for your pantry day Sat Dec 12 16:00.
-  Getting there: your pickup at the MCFB dock.
-- DELI MEALS ASST (Refrigerated, pallet PID487688), 12 cases, about 253 lbs, 2 days left, for your pantry day Sat Dec 12 16:00.
+- MIXED PRODUCE BOX (Refrigerated, pallet PID487175), 12 cases, about 375 lbs, 2 days left, for your pantry day Sat Dec 12 16:00.
   Getting there: your pickup at the MCFB dock.
   Shared: this pallet is split with 1 other partner; these cases are your part.
-- MILK 1 GAL ASST (Refrigerated, pallet PID487446), 3 cases, about 98 lbs, 4 days left, for your pantry day Sat Dec 12 16:00.
+- DELI MEALS ASST (Refrigerated, pallet PID487688), 33 cases, about 694 lbs, 2 days left, for your pantry day Sat Dec 12 16:00.
   Getting there: your pickup at the MCFB dock.
   Shared: this pallet is split with 2 other partners; these cases are your part.
+- DELI MEALS ASST (Refrigerated, pallet PID487697), 1 cases, about 20 lbs, 3 days left, for your pantry day Sat Dec 12 16:00.
+  Getting there: your pickup at the MCFB dock.
+  Shared: this pallet is split with 3 other partners; these cases are your part.
 
 Please confirm by ____ (time) whether you can take this. If we don't hear back, we will offer it to another partner.
 

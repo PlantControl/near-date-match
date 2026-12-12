@@ -10,21 +10,21 @@ import (
 
 // Params are the run settings. Cutoff and mobile cap are unconfirmed assumptions.
 type Params struct {
-	Date               time.Time
-	Horizon            int
-	SharesPerPallet    int
-	SameDayCutoff      Clock
-	MobileExtraPallets int
+	Date                      time.Time
+	Horizon                   int
+	SharesPerPallet           int
+	SameDayCutoff             Clock
+	MobileHouseholdsPerPallet int
 }
 
 // DefaultParams returns the Dec 11 run settings.
 func DefaultParams() Params {
 	return Params{
-		Date:               time.Date(2026, 12, 11, 0, 0, 0, 0, time.UTC),
-		Horizon:            5,
-		SharesPerPallet:    20,
-		SameDayCutoff:      13 * 60,
-		MobileExtraPallets: 2,
+		Date:                      time.Date(2026, 12, 11, 0, 0, 0, 0, time.UTC),
+		Horizon:                   5,
+		SharesPerPallet:           20,
+		SameDayCutoff:             13 * 60,
+		MobileHouseholdsPerPallet: 35,
 	}
 }
 
@@ -38,8 +38,8 @@ func (p Params) validate() error {
 		return errors.New("shares per pallet must be at least 1")
 	case p.SameDayCutoff < 0:
 		return errors.New("same-day cutoff must be HH:MM")
-	case p.MobileExtraPallets < 0:
-		return errors.New("mobile extra pallets must be 0 or more")
+	case p.MobileHouseholdsPerPallet < 1:
+		return errors.New("mobile households per pallet must be at least 1")
 	}
 	return nil
 }
@@ -53,14 +53,10 @@ type Unit struct {
 	ShipToday bool
 }
 
-// Slot is an open event with its partner. TruckToday means a run-date event whose partner
-// has a run-date delivery stop at or after 09:00, or a run-date mobile market (the truck
-// drops food there), and gets the truck bonus; OnSheetToday means any run-date stop.
+// Slot is an open event with its partner.
 type Slot struct {
-	Event        Event
-	Partner      Partner
-	OnSheetToday bool
-	TruckToday   bool
+	Event   Event
+	Partner Partner
 }
 
 // PoolKind says which capacity a pool caps.
@@ -123,6 +119,7 @@ func EventOpen(e Event, p Params) bool {
 }
 
 // Eligible reports whether a pallet with daysLeft may go to event e of partner pt.
+// Run-date events take only dock pickups: nothing is added to a confirmed truck.
 func Eligible(pl Pallet, daysLeft int, e Event, pt Partner, p Params) bool {
 	if !EventOpen(e, p) {
 		return false
@@ -131,15 +128,15 @@ func Eligible(pl Pallet, daysLeft int, e Event, pt Partner, p Params) bool {
 	if off > daysLeft {
 		return false
 	}
-	if off == 0 && pt.SameDay == SameDayNo {
+	mobile := e.Type == MobileMarket
+	if off == 0 && (pt.SameDay == SameDayNo || pt.GetsFoodBy != DockPickup || mobile) {
 		return false
 	}
-	mobile := e.Type == MobileMarket
 	switch pl.Storage {
 	case Refrigerated:
 		return pt.HasCooler || mobile
 	case Frozen:
-		return pt.HasFreezer
+		return pt.HasFreezer && !mobile
 	default:
 		return pt.DryPallets > 0 || mobile
 	}
@@ -152,11 +149,12 @@ func NeedsCall(pt Partner, e Event, p Params) bool {
 }
 
 // PoolFor returns the capacity kind and cap, in shares, an event offers for storage s.
+// Mobile markets are sized to attendance: households / MobileHouseholdsPerPallet pallets.
 func PoolFor(e Event, pt Partner, s Storage, p Params) (PoolKind, int64) {
 	sp := float64(p.SharesPerPallet)
 	switch {
 	case e.Type == MobileMarket:
-		return MobilePool, int64(p.MobileExtraPallets * p.SharesPerPallet)
+		return MobilePool, max(0, int64(math.Round(float64(e.ExpectedHouseholds)/float64(p.MobileHouseholdsPerPallet)*sp)))
 	case s == Dry:
 		return DryPool, int64(math.Round(pt.DryPallets * sp))
 	default:
@@ -177,29 +175,9 @@ func IsSupply(pl Pallet, p Params) bool {
 	return pl.Free() > 0 && pl.EstDaysLeft != nil && *pl.EstDaysLeft >= 0 && *pl.EstDaysLeft <= p.Horizon
 }
 
-// TruckPartners returns partners on the run date's delivery sheet (any window)
-// and those whose stop starts at or after 09:00, which get the truck bonus.
-func TruckPartners(stops []Stop, date time.Time) (onSheet, truck map[string]bool, err error) {
-	onSheet, truck = map[string]bool{}, map[string]bool{}
-	for _, s := range stops {
-		if s.StopType != Delivery || !SameDate(s.Date, date) {
-			continue
-		}
-		c, err := s.WindowStart()
-		if err != nil {
-			return nil, nil, fmt.Errorf("delivery sheet %s stop %s: window_given: %w", s.Date.Format(dateLayout), s.Who, err)
-		}
-		onSheet[s.Who] = true
-		if c >= 9*60 {
-			truck[s.Who] = true
-		}
-	}
-	return onSheet, truck, nil
-}
-
 const hhCap = 500
 
-type weights struct{ day, call, truck, overflow int64 }
+type weights struct{ day, call, overflow int64 }
 
 // newWeights makes each cost tier outweigh k times the per-share range of the
 // tiers below it. Any two flows differ by simple residual cycles, and a simple
@@ -220,8 +198,6 @@ func newWeights(k int64, horizon int) (weights, error) {
 	below := mulAdd(h, w.day, hh)
 	w.call = mulAdd(k, below, 1)
 	below = mulAdd(1, w.call, below)
-	w.truck = mulAdd(k, below, 1)
-	below = mulAdd(1, w.truck, below)
 	w.overflow = mulAdd(k, below, 1)
 	mulAdd(w.overflow, h+1, 0)
 	if bad {
@@ -232,13 +208,10 @@ func newWeights(k int64, horizon int) (weights, error) {
 
 const costLimit = int64(1e18)
 
-func (w weights) offer(off int, needsCall, truck bool, households int) int64 {
+func (w weights) offer(off int, needsCall bool, households int) int64 {
 	c := int64(off)*w.day + int64(hhCap-min(max(households, 0), hhCap))/10
 	if needsCall {
 		c += w.call
-	}
-	if !truck {
-		c += w.truck
 	}
 	return c
 }
@@ -252,10 +225,6 @@ func Build(in Input, p Params) (*Model, error) {
 	for _, pt := range in.Partners {
 		partners[pt.ID] = pt
 	}
-	onSheet, truck, err := TruckPartners(in.Stops, p.Date)
-	if err != nil {
-		return nil, err
-	}
 	m := &Model{Params: p}
 	for _, e := range in.Events {
 		pt, ok := partners[e.PartnerID]
@@ -263,9 +232,7 @@ func Build(in Input, p Params) (*Model, error) {
 			return nil, fmt.Errorf("calendar %s: unknown partner %s", e.Date.Format(dateLayout), e.PartnerID)
 		}
 		if EventOpen(e, p) {
-			today := SameDate(e.Date, p.Date)
-			m.Slots = append(m.Slots, Slot{Event: e, Partner: pt, OnSheetToday: onSheet[pt.ID],
-				TruckToday: today && (truck[pt.ID] || e.Type == MobileMarket)})
+			m.Slots = append(m.Slots, Slot{Event: e, Partner: pt})
 		}
 	}
 	sort.SliceStable(m.Slots, func(i, j int) bool {
@@ -290,9 +257,9 @@ func Build(in Input, p Params) (*Model, error) {
 		return m.Units[i].Pallet.ID < m.Units[j].Pallet.ID
 	})
 	type tiers struct {
-		off         int
-		call, truck bool
-		households  int
+		off        int
+		call       bool
+		households int
 	}
 	var ts []tiers
 	pools := map[[2]int]int{}
@@ -317,7 +284,7 @@ func Build(in Input, p Params) (*Model, error) {
 			off := dayOffset(p.Date, s.Event.Date)
 			nc := NeedsCall(s.Partner, s.Event, p)
 			m.Options = append(m.Options, Option{Unit: ui, Slot: si, Pool: pi, NeedsCall: nc})
-			ts = append(ts, tiers{off, nc, s.TruckToday, s.Event.ExpectedHouseholds})
+			ts = append(ts, tiers{off, nc, s.Event.ExpectedHouseholds})
 			if off > 0 {
 				u.ShipToday = false
 			}
@@ -328,7 +295,7 @@ func Build(in Input, p Params) (*Model, error) {
 		return nil, err
 	}
 	for i, t := range ts {
-		m.Options[i].Cost = w.offer(t.off, t.call, t.truck, t.households)
+		m.Options[i].Cost = w.offer(t.off, t.call, t.households)
 	}
 	for _, u := range m.Units {
 		m.OverflowCost = append(m.OverflowCost, w.overflow*int64(p.Horizon+1-u.DaysLeft))

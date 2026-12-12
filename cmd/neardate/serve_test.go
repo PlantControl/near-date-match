@@ -135,12 +135,12 @@ func TestServeCSVAndHTMLMatchCLI(t *testing.T) {
 }
 
 func TestServeParams(t *testing.T) {
-	rec := post(t, "", rulesFiles(rulesDir), map[string]string{"horizon": "0", "same_day_cutoff": "09:30"})
+	rec := post(t, "", rulesFiles(rulesDir), map[string]string{"horizon": "0", "same_day_cutoff": "09:30", "mobile_households_per_pallet": "50"})
 	var got struct{ Params map[string]any }
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if got.Params["horizon"] != 0.0 || got.Params["same_day_cutoff"] != "09:30" {
+	if got.Params["horizon"] != 0.0 || got.Params["same_day_cutoff"] != "09:30" || got.Params["mobile_households_per_pallet"] != 50.0 {
 		t.Errorf("params %v", got.Params)
 	}
 }
@@ -162,6 +162,7 @@ func TestServeErrors(t *testing.T) {
 		{"bad date", "", rulesFiles(rulesDir), map[string]string{"date": "Dec 11"}, `date "Dec 11"`},
 		{"bad int", "", rulesFiles(rulesDir), map[string]string{"horizon": "five"}, "horizon"},
 		{"negative horizon", "", rulesFiles(rulesDir), map[string]string{"horizon": "-1"}, "horizon"},
+		{"zero mobile households", "", rulesFiles(rulesDir), map[string]string{"mobile_households_per_pallet": "0"}, "mobile households per pallet"},
 		{"bad list", "?format=csv&list=nope", rulesFiles(rulesDir), nil, "list"},
 		{"bad format", "?format=xml", rulesFiles(rulesDir), nil, "format"},
 	} {
@@ -175,8 +176,10 @@ func TestServeErrors(t *testing.T) {
 }
 
 func TestServeNoDeliveries(t *testing.T) {
-	if rec := post(t, "", rulesFiles(rulesDir, "deliveries"), nil); rec.Code != 200 {
-		t.Errorf("%d %s", rec.Code, rec.Body)
+	without := post(t, "?format=csv&list=offers", rulesFiles(rulesDir, "deliveries"), nil)
+	with := post(t, "?format=csv&list=offers", rulesFiles(rulesDir), nil)
+	if without.Code != 200 || with.Code != 200 || !bytes.Equal(with.Body.Bytes(), without.Body.Bytes()) {
+		t.Errorf("deliveries changed offers: %d %d\n%s\n---\n%s", with.Code, without.Code, with.Body, without.Body)
 	}
 }
 

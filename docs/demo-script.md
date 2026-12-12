@@ -1,15 +1,15 @@
 # Demo video script (about 90 s)
 
-Record the screen with voice over. Before recording, run `go run ./cmd/neardate run -data data/sample -out out` once. Open `out/offers.csv` (spreadsheet), `out/drafts/P-092.txt` and `out/printout.html` in tabs.
+Record the screen with voice over. Before recording, run `go run ./cmd/neardate run -data data/sample -out out` once. Open `out/offers.csv` (spreadsheet), `out/drafts/P-039.txt` and `out/printout.html` in tabs.
 
 | Time | Show | Say |
 |---|---|---|
 | 0:00–0:10 | README title | "We're [team], on problem 1, near-date food for Montgomery County Food Bank." |
-| 0:10–0:30 | Brief, "How it works today" | "About 40% of short-life retail food ends up in the trash. Bread and produce have days, not weeks, and the Retail Sourcing Coordinator places them from memory and phone calls." |
+| 0:10–0:30 | Brief, "How it works today" | "About 40% of short-life retail food ends up in the trash. Bread and produce have days, not weeks, and the Warehouse & Operations team places them from memory and phone calls." |
 | 0:30–0:45 | Terminal: `go run ./cmd/neardate run -data data/sample` | "In go this morning's three exports: inventory, partners, calendar. Out come all 1,883 short-life cases from 56 pallets, placed before their date. 22 pallets go to a food-safety check, and 2 at-risk pallets must move today." |
-| 0:45–1:00 | offers.csv, top rows | "Each row: pallet, cases, partner, event, and why. Cold food goes only where there's refrigeration, or to the mobile market off the truck. Partners already on today's truck rank first." |
-| 1:00–1:10 | drafts/P-092.txt, then printout.html | "A message draft per partner: staff edit it and send it themselves. The warehouse lead gets a one-page pull sheet, no screen needed." |
+| 0:45–1:00 | offers.csv, top rows | "Each row: pallet, cases, partner, event, and why. Cold food goes only where there's refrigeration. Today's food goes only to partners who pick up at our dock, because nothing is added to a truck once its order is confirmed." |
+| 1:00–1:10 | drafts/P-039.txt, then printout.html | "A message draft per partner: staff edit it and send it themselves. The warehouse lead gets a one-page pull sheet, no screen needed." |
 | 1:10–1:20 | `go test ./internal/match -run TestGreedyCoolerShort -v` | "It's an exact optimizer, not a guess, checked on every run. Where coolers are short it places twice what 'closest date first' does." |
-| 1:20–1:30 | README "What a person still decides" | "Staff still decide food safety, every destination, the calls and the sending. Next: open-order delivery dates in the export, so at-risk becomes a forecast. The coordinator starts the day with a plan instead of a phone list." |
+| 1:20–1:30 | README "What a person still decides" | "Staff still decide food safety, every destination, the calls and the sending. Next: open-order delivery dates in the export, so at-risk becomes a forecast. The team starts the day with a plan instead of a phone list." |
 
 Built with Claude Code: say it while the terminal shows, if time allows.

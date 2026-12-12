@@ -168,7 +168,7 @@ func formParams(v map[string][]string) (match.Params, error) {
 			return p, fmt.Errorf("same_day_cutoff: %w", err)
 		}
 	}
-	for k, dst := range map[string]*int{"horizon": &p.Horizon, "shares_per_pallet": &p.SharesPerPallet, "mobile_extra_pallets": &p.MobileExtraPallets} {
+	for k, dst := range map[string]*int{"horizon": &p.Horizon, "shares_per_pallet": &p.SharesPerPallet, "mobile_households_per_pallet": &p.MobileHouseholdsPerPallet} {
 		if s := get(k); s != "" {
 			if *dst, err = strconv.Atoi(s); err != nil {
 				return p, fmt.Errorf("%s %q: want a whole number", k, s)
@@ -203,7 +203,7 @@ func writeJSON(w io.Writer, r match.Result, g match.Baseline) error {
 	doc := map[string]any{
 		"params": map[string]any{
 			"date": p.Date.Format(time.DateOnly), "horizon": p.Horizon, "shares_per_pallet": p.SharesPerPallet,
-			"same_day_cutoff": p.SameDayCutoff.String(), "mobile_extra_pallets": p.MobileExtraPallets,
+			"same_day_cutoff": p.SameDayCutoff.String(), "mobile_households_per_pallet": p.MobileHouseholdsPerPallet,
 		},
 		"summary": map[string]int{
 			"offered_cases": s.OfferedCases, "offered_pallets": s.OfferedPallets, "split_pallets": s.SplitPallets,

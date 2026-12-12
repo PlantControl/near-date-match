@@ -37,7 +37,7 @@ func writeCSV(w io.Writer, head []string, n int, row func(int) []string) error {
 // OffersHeader is the offers.csv header.
 var OffersHeader = append(append([]string{}, palletCols...),
 	"cases", "approx_lbs", "destinations", "partner_id", "event_date", "distribution_type",
-	"start_time", "gets_food_by", "truck_today", "flags", "needs_call", "reason")
+	"start_time", "gets_food_by", "flags", "needs_call", "reason")
 
 // WriteOffersCSV writes offers in order.
 func WriteOffersCSV(w io.Writer, offers []Offer) error {
@@ -46,7 +46,7 @@ func WriteOffersCSV(w io.Writer, offers []Offer) error {
 		return append(palletRow(o.Pallet),
 			strconv.Itoa(o.Cases), strconv.Itoa(o.ApproxLbs), strconv.Itoa(o.Destinations),
 			o.Partner.ID, o.Event.Date.Format(dateLayout), o.Event.Type, o.Event.Start.String(),
-			o.Partner.GetsFoodBy, yesNo(o.TruckToday), strings.Join(o.Flags, "; "), yesNo(o.NeedsCall), o.Reason)
+			o.Partner.GetsFoodBy, strings.Join(o.Flags, "; "), yesNo(o.NeedsCall), o.Reason)
 	})
 }
 

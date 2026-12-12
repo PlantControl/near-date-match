@@ -57,7 +57,7 @@ func TestGreedyCoolerShort(t *testing.T) {
 	in := Input{
 		Pallets:  []Pallet{pallet("A", Refrigerated, 1, 20, 0), pallet("B", Frozen, 1, 20, 0)},
 		Partners: []Partner{cooler, mob},
-		Events:   []Event{event("2026-12-11", "P-1", "Pantry day", 10), event("2026-12-12", "M-1", MobileMarket, 10)},
+		Events:   []Event{event("2026-12-11", "P-1", "Pantry day", 10), event("2026-12-12", "M-1", MobileMarket, 70)},
 	}
 	opt, greedy := placed(t, in, DefaultParams())
 	if opt != 40 || greedy != 20 {

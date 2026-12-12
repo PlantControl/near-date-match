@@ -5,18 +5,17 @@ Subject: Near-date food offer from MCFB, Fri Dec 11
 
 MCFB has short-life food for your upcoming distribution. It needs to go out soon:
 
-- MILK 1/2 GAL (Refrigerated, pallet PID487481), 25 cases, about 938 lbs, 1 day left, for your pantry day Sat Dec 12 17:30.
+- MIXED PRODUCE BOX (Refrigerated, pallet PID487154), 9 cases, about 263 lbs, 1 day left, for your pantry day Sat Dec 12 17:30.
+  Getting there: MCFB delivery.
+- BERRIES ASST CLAMSHELL (Refrigerated, pallet PID487395), 21 cases, about 217 lbs, 1 day left, for your pantry day Sat Dec 12 17:30.
   Getting there: MCFB delivery.
   Shared: this pallet is split with 1 other partner; these cases are your part.
-- MIXED PRODUCE BOX (Refrigerated, pallet PID487175), 19 cases, about 594 lbs, 2 days left, for your pantry day Sat Dec 12 17:30.
+- BERRIES ASST CLAMSHELL (Refrigerated, pallet PID487394), 43 cases, about 438 lbs, 2 days left, for your pantry day Sat Dec 12 17:30.
   Getting there: MCFB delivery.
-- BERRIES ASST CLAMSHELL (Refrigerated, pallet PID487386), 6 cases, about 58 lbs, 2 days left, for your pantry day Sat Dec 12 17:30.
-  Getting there: MCFB delivery.
-  Shared: this pallet is split with 1 other partner; these cases are your part.
-- BERRIES ASST CLAMSHELL (Refrigerated, pallet PID487394), 13 cases, about 132 lbs, 2 days left, for your pantry day Sat Dec 12 17:30.
+- DELI MEALS ASST (Refrigerated, pallet PID487686), 14 cases, about 272 lbs, 2 days left, for your pantry day Sat Dec 12 17:30.
   Getting there: MCFB delivery.
   Shared: this pallet is split with 2 other partners; these cases are your part.
-- MIXED PRODUCE BOX (Refrigerated, pallet PID487170), 21 cases, about 586 lbs, 5 days left, for your pantry day Sat Dec 12 17:30.
+- SALAD MIX BAGGED (Refrigerated, pallet PID487357), 39 cases, about 348 lbs, 4 days left, for your pantry day Sat Dec 12 17:30.
   Getting there: MCFB delivery.
   Shared: this pallet is split with 1 other partner; these cases are your part.
 

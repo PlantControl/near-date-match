@@ -28,7 +28,7 @@ Shape: one engine, two front doors, stateless, no DB, writes nowhere but its out
 - `neardate serve`: HTTP API (calculation engine for MCFB systems). POST the 3 CSVs (multipart) → offers/overflow as JSON or CSV, drafts, printout HTML.
 - Docker image for MCFB IT. No secrets needed.
 
-Inputs (`data/sample/`): `p1_inventory_on_hand.csv`, `shared_partners.csv`, `shared_distribution_calendar.csv`; optional `p3_delivery_sheets.csv` (MCFB truck stops Dec 7–11; 11 partner deliveries / 10 partners on Dec 11). Run date Fri 2026-12-11 (export 6:30 AM); run date is a flag.
+Inputs (`data/sample/`): `p1_inventory_on_hand.csv`, `shared_partners.csv`, `shared_distribution_calendar.csv`; optional `p3_delivery_sheets.csv` (MCFB truck stops Dec 7–11), accepted for compatibility, not used (interview: nothing added to a confirmed truck). Run date Fri 2026-12-11 (export 6:30 AM); run date is a flag.
 
 Staff answers (in the room, Dec 12; raw notes in `Q-A.md`):
 - Owner: superseded by interview below (Warehouse & Operations).
@@ -44,7 +44,7 @@ Staff answers (in the room, Dec 12; raw notes in `Q-A.md`):
 
 Model (staff-confirmed where noted): min-cost flow (`flow.MinCostFlow`). Output is in **cases**; the flow counts in pallet shares (1/`shares_per_pallet` of a pallet) so storage pallets cap exactly, then converts back to whole cases.
 
-Params: `date` 2026-12-11, `horizon` 5, `shares_per_pallet` 20, `same_day_cutoff` 13:00, `mobile_extra_pallets` 2 (both assumptions, unconfirmed).
+Params: `date` 2026-12-11, `horizon` 5, `shares_per_pallet` 20, `same_day_cutoff` 13:00, `mobile_households_per_pallet` 35 (about 1 case per household) (both assumptions, unconfirmed).
 
 Pallet lists (free cases = `cases_on_hand - cases_on_open_orders`, blank = 0):
 - Supply: free cases > 0 and `est_days_left` 0..horizon, any `posted_to_portal`. Shares = round(shares_per_pallet × free / cases_on_hand), min 1. Any pallet may split across partners (staff: no limit) → `split` flag. Sample: 56 pallets (34 refrigerated, 22 dry, 0 frozen), 1,883 free cases.
@@ -53,26 +53,24 @@ Pallet lists (free cases = `cases_on_hand - cases_on_open_orders`, blank = 0):
 
 Arc pallet → event only if:
 - Event not cancelled, not `School pantry day` (staff), and run date ≤ event date ≤ run date + `est_days_left` (label date OK, staff). Saturday counts.
-- Run-date events: opens (`start_time`; mobile market `food_drop_time`) ≥ `same_day_cutoff`.
-- Storage: Refrigerated → `has_cooler` or Mobile market (staff). Frozen → `has_freezer`. Dry → `dry_storage_pallets` > 0 or Mobile market.
+- Run-date events: opens (`start_time`; mobile market `food_drop_time`) ≥ `same_day_cutoff`, and dock pickup only: partner `gets_food_by` = `Pickup at MCFB dock`, never a mobile market (interview: nothing added to a confirmed truck). Later days unchanged.
+- Storage: Refrigerated → `has_cooler` or Mobile market (staff). Frozen → `has_freezer`, never a mobile market (outdoors). Dry → `dry_storage_pallets` > 0 or Mobile market.
 - `can_take_same_day_offer = no` blocks run-date events only. "call first"/blank → allowed; `needs_call` (flag + penalty) on run-date events only.
-- Run-date mobile market = MCFB truck already going (food drop): truck bonus, no "needs added stop".
-- Sample: 86 eligible-type events Dec 11–16 (11 today after removing school days).
+- Sample: 86 eligible-type events Dec 11–16 (11 today after removing school days; 4 of them dock pickup opening ≥ 13:00).
 
-Capacity (shares, per event; storage not shared across a partner's events): no household cap (staff). Cold (refrigerated + frozen) ≤ round(cold_storage_pallets × shares_per_pallet); dry ≤ round(dry_storage_pallets × shares_per_pallet); parse as float. Mobile markets list 0 storage but hand out off the truck: cap = `mobile_extra_pallets` × shares_per_pallet (default 2, assumption; unlimited would pile everything on one market).
+Capacity (shares, per event; storage not shared across a partner's events): no household cap (staff). Cold (refrigerated + frozen) ≤ round(cold_storage_pallets × shares_per_pallet); dry ≤ round(dry_storage_pallets × shares_per_pallet); parse as float. Mobile markets list 0 storage; food is sized to attendance (interview): cap = round(expected_households / `mobile_households_per_pallet` × shares_per_pallet), min 0 (assumption).
 
 Cost (highest weight first):
 1. Overflow cost × (horizon + 1 − days_left): urgent pallets placed first.
-2. Truck bonus if partner has a Delivery stop on run date (`p3_delivery_sheets.csv`) with `window_given` start ≥ 09:00 → "truck already going" (user decisions: above the call penalty; run-date events only).
-3. `needs_call` penalty > one day of event offset.
-4. Earlier event.
-5. Weakest: more expected households (more people to hand out); fewer splits are not modeled.
+2. `needs_call` penalty > one day of event offset.
+3. Earlier event.
+4. Weakest: more expected households (more people to hand out); fewer splits are not modeled.
 
-Flags: "partner pickup today", "needs added stop", "ship today", `est_basis` on every row.
+Flags: "partner pickup today" (reason: "pickup at the MCFB dock today"), "ship today", `est_basis` on every row.
 
-Overflow: "move today" (days_left ≤ 1) vs "re-run tomorrow". Staff route it: local phone round or small truck first (intro talk), Houston Food Bank last. Check every result with `flow.Verify`.
+Overflow: "move today" (days_left ≤ 1) vs "re-run tomorrow". Staff route it: phone round to partners who can pick up, then Houston Food Bank (interview: no small truck). Check every result with `flow.Verify`.
 
-Outputs: `offers.csv` (pallet_id, item_description, storage, location, est_days_left, est_basis, cases, approx_lbs, destinations (split count), partner_id, event_date, distribution_type, start_time, gets_food_by, truck_today, flags, needs_call, reason), `overflow.csv`, `check.csv`, `at_risk.csv`, one text draft per partner (staff send; nothing auto-sent), one-page printout HTML.
+Outputs: `offers.csv` (pallet_id, item_description, storage, location, est_days_left, est_basis, cases, approx_lbs, destinations (split count), partner_id, event_date, distribution_type, start_time, gets_food_by, flags, needs_call, reason), `overflow.csv`, `check.csv`, `at_risk.csv`, one text draft per partner (staff send; nothing auto-sent), one-page printout HTML.
 
 Data facts (Dec 11): 309 pallets; 14 sorted pallets; 31 events today, 20 of them school pantry days (excluded); 7 mobile market hosts list 0 storage; 58/95 partners have a cooler, 45 a freezer; same-day offer: 27 yes, 23 call first, 13 no, 32 blank.
 

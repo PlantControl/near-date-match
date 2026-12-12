@@ -52,7 +52,10 @@ func TestEligibilityRules(t *testing.T) {
 		"R0>P-01 2026-12-11 12:00": false, // before cutoff
 		"R0>P-01 2026-12-13 10:00": false, // past last good day
 		"R0>P-02 2026-12-11 16:00": false, // no cooler
-		"R0>P-03 2026-12-11 16:00": true,  // mobile market takes cold
+		"R0>P-03 2026-12-11 16:00": false, // run-date mobile market: truck order confirmed
+		"R1>P-03 2026-12-12 16:00": true,  // mobile market takes cold
+		"R1>P-09 2026-12-11 16:00": false, // run-date delivery partner
+		"R1>P-09 2026-12-12 10:00": true,  // same partner next day
 		"R0>P-05 2026-12-11 16:00": false, // school pantry day
 		"R0>P-06 2026-12-11 16:00": false, // same-day no
 		"R0>P-06 2026-12-12 10:00": false, // 0 days left
@@ -63,10 +66,11 @@ func TestEligibilityRules(t *testing.T) {
 		"R1>P-01 2026-12-13 10:00": false, // day after last good day
 		"F2>P-04 2026-12-11 16:00": true,
 		"F2>P-01 2026-12-11 13:00": false, // no freezer
-		"F2>P-03 2026-12-11 16:00": false, // mobile market without freezer
+		"F2>P-03 2026-12-12 16:00": false, // no frozen at mobile markets
 		"D1>P-02 2026-12-11 16:00": true,
 		"D1>P-02 2026-12-12 10:00": false, // cancelled
-		"D1>P-03 2026-12-11 16:00": true,
+		"D1>P-03 2026-12-11 16:00": false,
+		"D1>P-03 2026-12-12 16:00": true,
 		"D1>P-06 2026-12-12 10:00": true,
 	}
 	for k, want := range cases {
@@ -91,15 +95,7 @@ func TestEligibilityRules(t *testing.T) {
 			t.Errorf("0.5 cold pallets cap = %d shares, want 10", p.Cap)
 		}
 		if p.Kind == MobilePool && p.Cap != 40 {
-			t.Errorf("mobile cap = %d, want 40", p.Cap)
-		}
-	}
-	for _, s := range m.Slots {
-		if want := (s.Partner.ID == "P-01" || s.Partner.ID == "P-03") && SameDate(s.Event.Date, day("2026-12-11")); s.TruckToday != want {
-			t.Errorf("%s truck_today = %v", s.Partner.ID, s.TruckToday)
-		}
-		if want := s.Partner.ID == "P-01" || s.Partner.ID == "P-04"; s.OnSheetToday != want {
-			t.Errorf("%s on sheet today = %v", s.Partner.ID, s.OnSheetToday)
+			t.Errorf("mobile cap = %d, want 40 (70 households / 35 per pallet)", p.Cap)
 		}
 	}
 }
@@ -213,59 +209,6 @@ func TestCapsAndOverflow(t *testing.T) {
 	}
 }
 
-func TestHalfPalletAndMobileCaps(t *testing.T) {
-	mob := Partner{ID: "M-1", Type: "Mobile market host", GetsFoodBy: Delivery, SameDay: SameDayYes}
-	in := Input{
-		Pallets:  []Pallet{pallet("A", Refrigerated, 0, 20, 0), pallet("B", Dry, 0, 20, 0), pallet("C", Dry, 0, 20, 0)},
-		Partners: []Partner{partner("P-1", 0.5, 0), mob},
-		Events:   []Event{event("2026-12-11", "P-1", "Pantry day", 10), event("2026-12-11", "M-1", MobileMarket, 10)},
-	}
-	p := DefaultParams()
-	p.MobileExtraPallets = 1
-	r := mustRun(t, in, p)
-	var total int
-	for _, o := range r.Offers {
-		total += o.Cases
-		if o.Partner.ID == "M-1" && (!o.TruckToday || strings.Contains(strings.Join(o.Flags, ";"), "needs added stop") ||
-			!strings.Contains(o.Reason, "truck already going (mobile market drop)")) {
-			t.Errorf("run-date mobile market is a truck already going: %+v", o)
-		}
-	}
-	if total != 30 {
-		t.Errorf("offered %d cases, want 10 (half pallet) + 20 (mobile)", total)
-	}
-}
-
-func TestTruckBonus(t *testing.T) {
-	big, small := partner("P-BIG", 1, 0), partner("P-SMALL", 1, 0)
-	big.GetsFoodBy, small.GetsFoodBy = Delivery, Delivery
-	base := Input{
-		Pallets:  []Pallet{pallet("A", Refrigerated, 2, 20, 0)},
-		Partners: []Partner{big, small},
-		Events:   []Event{event("2026-12-11", "P-BIG", "Pantry day", 300), event("2026-12-11", "P-SMALL", "Pantry day", 10)},
-	}
-	for _, tc := range []struct {
-		window, want string
-		truck        bool
-	}{
-		{"", "P-BIG", false},
-		{"08:00-10:00", "P-BIG", false},
-		{"09:00-11:00", "P-SMALL", true},
-	} {
-		in := base
-		if tc.window != "" {
-			in.Stops = []Stop{{Date: day("2026-12-11"), StopType: Delivery, Who: "P-SMALL", Window: tc.window}}
-		}
-		r := mustRun(t, in, DefaultParams())
-		if len(r.Offers) != 1 || r.Offers[0].Partner.ID != tc.want || r.Offers[0].TruckToday != tc.truck {
-			t.Errorf("window %q: offers = %+v", tc.window, r.Offers)
-		}
-		if tc.truck && !strings.Contains(r.Offers[0].Reason, "truck already going") {
-			t.Errorf("reason = %q", r.Offers[0].Reason)
-		}
-	}
-}
-
 func TestCallCostsMoreThanADay(t *testing.T) {
 	call := partner("P-CALL", 1, 0)
 	call.SameDay = SameDayCallFirst
@@ -340,41 +283,14 @@ func TestSample(t *testing.T) {
 	if s.OfferedCases+s.MoveTodayCases+s.RerunCases != 1883 {
 		t.Errorf("summary = %+v", s)
 	}
-	in.Stops = nil
-	for _, o := range mustRun(t, in, p).Offers {
-		if o.TruckToday && o.Event.Type != MobileMarket {
-			t.Fatalf("truck_today without delivery sheets: %+v", o)
+	for _, o := range r.Offers {
+		if SameDate(o.Event.Date, p.Date) && (o.Partner.GetsFoodBy != DockPickup || o.Event.Type == MobileMarket) {
+			t.Errorf("run-date offer not a dock pickup: %s → %s", o.Pallet.ID, o.Partner.ID)
 		}
 	}
-}
-
-func TestTruckBeatsCall(t *testing.T) {
-	call, yes := partner("P-CALL", 1, 0), partner("P-YES", 1, 0)
-	call.SameDay, call.GetsFoodBy = SameDayCallFirst, Delivery
-	in := Input{
-		Pallets:  []Pallet{pallet("A", Refrigerated, 2, 20, 0)},
-		Partners: []Partner{call, yes},
-		Events:   []Event{event("2026-12-11", "P-CALL", "Pantry day", 10), event("2026-12-11", "P-YES", "Pantry day", 300)},
-		Stops:    []Stop{{Date: day("2026-12-11"), StopType: Delivery, Who: "P-CALL", Window: "10:00-12:00"}},
-	}
-	r := mustRun(t, in, DefaultParams())
-	if len(r.Offers) != 1 || r.Offers[0].Partner.ID != "P-CALL" || !r.Offers[0].NeedsCall || !r.Offers[0].TruckToday {
-		t.Errorf("offers = %+v", r.Offers)
-	}
-}
-
-func TestTruckOnlyToday(t *testing.T) {
-	big, small := partner("P-BIG", 1, 0), partner("P-SMALL", 1, 0)
-	small.GetsFoodBy = Delivery
-	in := Input{
-		Pallets:  []Pallet{pallet("A", Refrigerated, 2, 20, 0)},
-		Partners: []Partner{big, small},
-		Events:   []Event{event("2026-12-12", "P-BIG", "Pantry day", 300), event("2026-12-12", "P-SMALL", "Pantry day", 10)},
-		Stops:    []Stop{{Date: day("2026-12-11"), StopType: Delivery, Who: "P-SMALL", Window: "10:00-12:00"}},
-	}
-	r := mustRun(t, in, DefaultParams())
-	if len(r.Offers) != 1 || r.Offers[0].Partner.ID != "P-BIG" || r.Offers[0].TruckToday {
-		t.Errorf("offers = %+v", r.Offers)
+	in.Stops = nil
+	if got := mustRun(t, in, p); fmt.Sprint(got.Offers) != fmt.Sprint(r.Offers) {
+		t.Error("delivery sheet changed the offers")
 	}
 }
 
@@ -388,20 +304,17 @@ func TestScale(t *testing.T) {
 		for d := range 2 {
 			in.Events = append(in.Events, event(day("2026-12-11").AddDate(0, 0, (i+3*d)%6).Format(dateLayout), pt.ID, "Pantry day", i*3))
 		}
-		if i%4 == 0 {
-			in.Stops = append(in.Stops, Stop{Date: day("2026-12-11"), StopType: Delivery, Who: pt.ID, Window: "10:00-12:00"})
-		}
 	}
 	storages := []Storage{Refrigerated, Frozen, Dry}
 	for i := range 1000 {
 		in.Pallets = append(in.Pallets, pallet(fmt.Sprintf("U%04d", i), storages[i%3], 5-i%6/2, 40, 0))
 	}
 	p := DefaultParams()
-	if _, err := newWeights(int64(1000*p.SharesPerPallet+1), p.Horizon); err == nil {
-		t.Fatal("share-bound weights should overflow at this size")
+	if _, err := newWeights(int64(5000*p.SharesPerPallet+1), p.Horizon); err == nil {
+		t.Fatal("share-bound weights should overflow at 5000 pallets")
 	}
-	if _, err := newWeights(1000, p.Horizon); err != nil {
-		t.Fatalf("k = 1000: %v", err)
+	if _, err := newWeights(5000, p.Horizon); err != nil {
+		t.Fatalf("k = 5000: %v", err)
 	}
 	s := mustRun(t, in, p).Summary()
 	if s.OfferedPallets != 1000 || s.OfferedCases != 40000 {
@@ -465,20 +378,93 @@ func TestActToday(t *testing.T) {
 	}
 }
 
-func TestMobileTruckOnlyToday(t *testing.T) {
-	mob := Partner{ID: "M-1", Type: "Mobile market host", GetsFoodBy: Delivery, SameDay: SameDayYes}
+func mobileHost(id string) Partner {
+	return Partner{ID: id, Type: "Mobile market host", GetsFoodBy: Delivery, SameDay: SameDayYes}
+}
+
+func TestRunDateDockOnly(t *testing.T) {
+	del := partner("P-DEL", 1, 1)
+	del.GetsFoodBy = Delivery
+	mob := mobileHost("M-1")
+	mob.GetsFoodBy = DockPickup
 	in := Input{
-		Pallets:  []Pallet{pallet("A", Dry, 2, 20, 0)},
-		Partners: []Partner{mob},
-		Events:   []Event{event("2026-12-11", "M-1", MobileMarket, 10), event("2026-12-12", "M-1", MobileMarket, 10)},
+		Pallets:  []Pallet{pallet("A", Refrigerated, 2, 20, 0)},
+		Partners: []Partner{del, mob, partner("P-DOCK", 1, 1)},
+		Events: []Event{event("2026-12-11", "P-DEL", "Pantry day", 10), event("2026-12-12", "P-DEL", "Pantry day", 10),
+			event("2026-12-11", "M-1", MobileMarket, 100), event("2026-12-12", "M-1", MobileMarket, 100),
+			event("2026-12-11", "P-DOCK", "Pantry day", 10)},
 	}
 	m, err := Build(in, DefaultParams())
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, s := range m.Slots {
-		if want := SameDate(s.Event.Date, day("2026-12-11")); s.TruckToday != want {
-			t.Errorf("%s truck_today = %v", s.Event.Date.Format(dateLayout), s.TruckToday)
+	opts := optionKeys(m)
+	for k, want := range map[string]bool{
+		"A>P-DEL 2026-12-11 16:00":  false,
+		"A>P-DEL 2026-12-12 16:00":  true,
+		"A>M-1 2026-12-11 16:00":    false,
+		"A>M-1 2026-12-12 16:00":    true,
+		"A>P-DOCK 2026-12-11 16:00": true,
+	} {
+		if _, got := opts[k]; got != want {
+			t.Errorf("%s: arc = %v, want %v", k, got, want)
 		}
+	}
+	for _, o := range mustRun(t, in, DefaultParams()).Offers {
+		today := SameDate(o.Event.Date, day("2026-12-11"))
+		if today != strings.Contains(o.Reason, "pickup at the MCFB dock today") {
+			t.Errorf("reason = %q", o.Reason)
+		}
+	}
+}
+
+func TestMobileCapByHouseholds(t *testing.T) {
+	p := DefaultParams()
+	for _, tc := range []struct {
+		households, perPallet int
+		want                  int64
+	}{
+		{70, 35, 40}, {100, 35, 57}, {210, 35, 120}, {17, 35, 10}, {0, 35, 0}, {-5, 35, 0}, {100, 50, 40},
+	} {
+		p.MobileHouseholdsPerPallet = tc.perPallet
+		e := event("2026-12-12", "M-1", MobileMarket, tc.households)
+		if kind, got := PoolFor(e, mobileHost("M-1"), Dry, p); kind != MobilePool || got != tc.want {
+			t.Errorf("%d households / %d: %s cap %d, want %d", tc.households, tc.perPallet, kind, got, tc.want)
+		}
+	}
+	in := Input{
+		Pallets:  []Pallet{pallet("A", Dry, 2, 20, 0), pallet("B", Dry, 2, 20, 0)},
+		Partners: []Partner{mobileHost("M-1")},
+		Events:   []Event{event("2026-12-12", "M-1", MobileMarket, 35)},
+	}
+	r := mustRun(t, in, DefaultParams())
+	if s := r.Summary(); s.OfferedCases != 20 || s.RerunCases != 20 {
+		t.Errorf("35 households: %+v", s)
+	}
+	p = DefaultParams()
+	p.MobileHouseholdsPerPallet = 0
+	if _, err := Build(in, p); err == nil {
+		t.Error("want error for 0 households per pallet")
+	}
+}
+
+func TestNoFrozenAtMobileMarket(t *testing.T) {
+	mob := mobileHost("M-1")
+	mob.HasFreezer, mob.HasCooler = true, true
+	in := Input{
+		Pallets:  []Pallet{pallet("F", Frozen, 2, 20, 0), pallet("R", Refrigerated, 2, 20, 0)},
+		Partners: []Partner{mob},
+		Events:   []Event{event("2026-12-12", "M-1", MobileMarket, 200)},
+	}
+	m, err := Build(in, DefaultParams())
+	if err != nil {
+		t.Fatal(err)
+	}
+	opts := optionKeys(m)
+	if _, ok := opts["F>M-1 2026-12-12 16:00"]; ok {
+		t.Error("frozen went to a mobile market")
+	}
+	if _, ok := opts["R>M-1 2026-12-12 16:00"]; !ok {
+		t.Error("refrigerated should go to a mobile market")
 	}
 }
