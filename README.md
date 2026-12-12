@@ -10,7 +10,7 @@ For MCFB's retail team: each morning, turn the inventory export into a ranked li
 
 ## Who it's for
 
-Owner: the MCFB retail team (stores & partners); the named person is still to be confirmed. Today, about 40% of short-life retail food goes to the trash (org-wide waste is about 3.5–4% on average, with a high of 7.5% in a recent month). Matching pallets to partners by hand is slow, so food runs out of days while it sits in the cooler. With this tool the team starts the day with a draft list, partner messages and a pull sheet. The warehouse lead gets the one-page printout and doesn't need Claude.
+Owner: the MCFB retail team (stores & partners); the named person is still to be confirmed. Today, about 40% of short-life retail food goes to the trash (org-wide waste is about 3.5–4% on average, with a high of 7.5% in a recent month). With this tool the team starts the day with a draft list, partner messages and a pull sheet. The warehouse lead gets the one-page printout and doesn't need Claude.
 
 ## What it does
 
@@ -47,7 +47,7 @@ Reads the morning CSV exports and finds the best placement for every pallet with
 go run ./cmd/neardate run -data data/sample -out out
 ```
 
-Writes everything above to `out/`. On the sample (run date Fri 2026-12-11) it prints:
+Writes everything above to `out/`. On the sample (run date Fri 2026-12-11) it prints (excerpt):
 
 ```
 Offered: 1883 cases from 56 pallets (22 split), 6 offers need a call
@@ -74,12 +74,15 @@ curl -s http://localhost:8080/healthz
 curl -s -F inventory=@p1_inventory_on_hand.csv -F partners=@shared_partners.csv \
   -F calendar=@shared_distribution_calendar.csv -F deliveries=@p3_delivery_sheets.csv \
   -F date=2026-12-11 http://localhost:8080/v1/match | jq .summary
+curl -s -F inventory=@p1_inventory_on_hand.csv -F partners=@shared_partners.csv \
+  -F calendar=@shared_distribution_calendar.csv -F deliveries=@p3_delivery_sheets.csv \
+  -o offers.csv "http://localhost:8080/v1/match?format=csv&list=offers"
 ```
 
-- `POST /v1/match`, a multipart form. Files: `inventory`, `partners`, `calendar`, and optionally `deliveries`. It returns JSON: `params`, `offers`, `overflow`, `check`, `at_risk`, `fifo_flags` (rows keyed by the CSV column names), `drafts` (partner_id → text) and `summary`.
+- `POST /v1/match`, a multipart form. Files: `inventory`, `partners`, `calendar`, and optionally `deliveries`. It returns JSON: `params`, `offers`, `overflow`, `check`, `at_risk`, `fifo_flags`, `drafts` (partner_id → text) and `summary`. List rows are keyed by the CSV column names, and every value is a string, as in the CSV.
 - `?format=csv&list=offers|overflow|check|at_risk|fifo_flags` returns that CSV.
 - `?format=html` returns the printout.
-- Errors come back as 400 with `{"error": "inventory:3: column est_days_left: ..."}`. The request limit is 10 MB.
+- Bad input comes back as 400 with `{"error": "inventory:3: column est_days_left: ..."}`. A request over 10 MB gets 413.
 - `GET /healthz` returns 200.
 
 The service keeps nothing and calls nothing outside. It needs no secrets or env vars.
@@ -119,7 +122,7 @@ Go, standard library only. `internal/match` builds a min-cost flow: pallets (in 
 
 ## What the food bank would need to use this
 
-- A daily Primarius export (about 6:30 AM) of inventory on hand, plus the partner list, the distribution calendar, and today's delivery sheet if one exists.
+- A daily morning Primarius export of inventory on hand, plus the partner list, the distribution calendar, and today's delivery sheet if one exists.
 - A retail team member runs it each morning, reviews the offers and calls, sends the drafts, and prints the pull sheet for the warehouse lead.
 - Staff confirm the same-day cutoff and the mobile-market cap.
 
