@@ -135,7 +135,7 @@ How: dock = partner picks up at our dock; add stop = add to today's truck; truck
 </main>
 <footer>
 See office, do not pull without them: overflow move today {{.Sum.MoveTodayPallets}} pallets / {{.Sum.MoveTodayCases}} cases, re-run tomorrow {{.Sum.RerunPallets}} pallets / {{.Sum.RerunCases}} cases;
-food-safety check {{.Sum.Check}} pallets; at risk (open orders) {{.Sum.AtRiskPallets}} pallets / {{.Sum.AtRiskCases}} cases.
+food-safety check {{.Sum.Check}} pallets; at risk (open orders) {{.Sum.AtRiskPallets}} pallets / {{.Sum.AtRiskCases}} cases, {{.Sum.AtRiskActToday}} act today.
 </footer>
 </body>
 </html>

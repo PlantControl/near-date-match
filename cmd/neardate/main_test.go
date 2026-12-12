@@ -69,7 +69,7 @@ func TestRunWithoutDeliverySheet(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(offers), "truck already going") {
+	if strings.Contains(strings.ReplaceAll(string(offers), "truck already going (mobile market drop)", ""), "truck already going") {
 		t.Errorf("truck without a sheet:\n%s", offers)
 	}
 }

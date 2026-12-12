@@ -2,6 +2,6 @@ Run 2026-12-11, horizon 5 days, 20 shares/pallet, same-day cutoff 13:00 (assumpt
 Offered: 80 cases from 4 pallets (0 split), 0 offers need a call
 Overflow: move today 0 pallets / 0 cases; re-run tomorrow 1 pallets / 20 cases
 Food-safety check: 2 pallets
-At risk (open orders): 1 pallets / 20 cases
+At risk (open orders): 1 pallets / 20 cases, 0 act today (no delivery day left)
 Versus by hand (closest date first): optimizer placed 80 cases, greedy 80; overflow 20 vs 20 cases
 Wrote 6 files and 3 drafts to OUT. Staff approve every offer; nothing was sent.

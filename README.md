@@ -20,13 +20,13 @@ Reads the morning CSV exports and finds the best placement for every pallet with
 - `p1_inventory_on_hand.csv`: pallets on hand (required)
 - `shared_partners.csv`: partner storage and same-day answers (required)
 - `shared_distribution_calendar.csv`: partner distribution events (required)
-- `p3_delivery_sheets.csv`: today's truck stops (optional; if it is missing, no partner counts as "truck today")
+- `p3_delivery_sheets.csv`: today's truck stops (optional; if it is missing, only today's mobile market drops count as "truck today")
 
 **What comes out:**
 - `offers.csv`: ranked offers (pallet, cases, partner, event, reason, needs_call, flags)
 - `overflow.csv`: cases no partner can take ("move today" or "re-run tomorrow")
 - `check.csv`: pallets with no days-left estimate or a passed one, for a food-safety call
-- `at_risk.csv`: short-life cases held on open orders
+- `at_risk.csv`: short-life cases held on open orders; `act_today` = no delivery day (Mon–Sat) left before it spoils
 - `fifo_flags.csv`: sorted pallets where "oldest first" is wrong
 - `drafts/<partner_id>.txt`: one message draft per partner
 - `printout.html`: one-page pull sheet for the warehouse
@@ -34,7 +34,7 @@ Reads the morning CSV exports and finds the best placement for every pallet with
 **What a person still decides:**
 - Food safety: everything on `check.csv`, and whether any pallet still goes out at all.
 - Final destination: every offer is a suggestion. Staff approve, change or drop it.
-- Calls: offers marked `needs_call` (the partner answered "call first", or nothing, to same-day offers).
+- Calls: offers marked `needs_call` (the partner answered "call first", or nothing, to same-day offers; today's events only).
 - Splits: approve any pallet split across partners.
 - Overflow: local phone round, small truck, or Houston Food Bank.
 - Sending: drafts are text only. Staff edit and send them; the tool sends nothing.
@@ -50,11 +50,11 @@ go run ./cmd/neardate run -data data/sample -out out
 Writes everything above to `out/`. On the sample (run date Fri 2026-12-11) it prints (excerpt):
 
 ```
-Offered: 1883 cases from 56 pallets (22 split), 6 offers need a call
+Offered: 1883 cases from 56 pallets (23 split), 3 offers need a call
 Overflow: move today 0 pallets / 0 cases; re-run tomorrow 0 pallets / 0 cases
 Food-safety check: 22 pallets
-At risk (open orders): 37 pallets / 145 cases
-Wrote 6 files and 14 drafts to out.
+At risk (open orders): 37 pallets / 145 cases, 2 act today (no delivery day left)
+Wrote 6 files and 16 drafts to out.
 ```
 
 For the morning run, put today's exports in a folder and pass `-data <folder> -date YYYY-MM-DD`.
@@ -118,7 +118,7 @@ CLI flags (`-same-day-cutoff`) or form fields (`same_day_cutoff`):
 
 ## How it works
 
-Go, standard library only. `internal/match` builds a min-cost flow: pallets (in shares) → partner events whose storage fits → sink, plus an overflow arc that costs more for the most urgent pallets. `internal/flow` (copied from or-solver-kit d876045) solves it exactly, and `flow.Verify` checks every result. Costs, highest weight first: urgency, truck already going, needs a call, earlier event, more households. `cmd/neardate` holds the CLI and HTTP service.
+Go, standard library only. `internal/match` builds a min-cost flow: pallets (in shares) → partner events whose storage fits → sink, plus an overflow arc that costs more for the most urgent pallets. `internal/flow` (copied from or-solver-kit d876045) solves it exactly, and `flow.Verify` checks every result. Costs, highest weight first: urgency, truck already going (today's delivery stop or mobile market drop), needs a call (today only), earlier event, more households. `cmd/neardate` holds the CLI and HTTP service.
 
 ## What the food bank would need to use this
 

@@ -6,6 +6,7 @@ import (
 	"math"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/PlantControl/near-date-match/internal/flow"
 )
@@ -48,6 +49,25 @@ type Flagged struct {
 	Why    string
 }
 
+// AtRisk is a short-life pallet with cases on open orders. OperatingDaysLeft counts
+// Mon–Sat days after the run date up to its last good day; ActToday means none are left.
+type AtRisk struct {
+	Flagged
+	OperatingDaysLeft int
+	ActToday          bool
+}
+
+// OperatingDays counts Mon–Sat days in (from, from+n].
+func OperatingDays(from time.Time, n int) int {
+	c := 0
+	for i := 1; i <= n; i++ {
+		if from.AddDate(0, 0, i).Weekday() != time.Sunday {
+			c++
+		}
+	}
+	return c
+}
+
 // Result is a draft for staff: offers ranked by urgency, overflow,
 // pallets needing a food-safety check, and pallets at risk from open orders.
 type Result struct {
@@ -55,7 +75,7 @@ type Result struct {
 	Offers   []Offer
 	Overflow []Overflow
 	Check    []Flagged
-	AtRisk   []Flagged
+	AtRisk   []AtRisk
 	FIFO     []FIFOFlag
 }
 
@@ -121,11 +141,17 @@ func Run(in Input, p Params) (Result, error) {
 			r.Check = append(r.Check, Flagged{pl, fmt.Sprintf("estimate passed %d day(s) ago; staff food-safety call", -*d)})
 		}
 		if d != nil && *d >= 0 && *d <= p.Horizon && pl.OpenOrderCases > 0 {
-			r.AtRisk = append(r.AtRisk, Flagged{pl, fmt.Sprintf("%d case(s) on open orders, %d day(s) left; export has no delivery date", pl.OpenOrderCases, *d)})
+			a := AtRisk{Flagged: Flagged{pl, fmt.Sprintf("%d case(s) on open orders, %d day(s) left; export has no delivery date", pl.OpenOrderCases, *d)}}
+			a.OperatingDaysLeft = OperatingDays(p.Date, *d)
+			if a.OperatingDaysLeft == 0 {
+				a.ActToday = true
+				a.Why += "; no delivery day left before it spoils: move today"
+			}
+			r.AtRisk = append(r.AtRisk, a)
 		}
 	}
 	sortFlagged(r.Check)
-	sortFlagged(r.AtRisk)
+	sort.SliceStable(r.AtRisk, func(i, j int) bool { return r.AtRisk[i].Pallet.ID < r.AtRisk[j].Pallet.ID })
 	r.FIFO = FIFOFlags(in.Pallets)
 	return r, nil
 }
@@ -208,7 +234,7 @@ func (m *Model) offer(oi, cases int, shares int64) Offer {
 	if today && s.Partner.GetsFoodBy == DockPickup {
 		off.Flags = append(off.Flags, "partner pickup today")
 	}
-	if today && s.Partner.GetsFoodBy == Delivery && !s.OnSheetToday {
+	if today && s.Partner.GetsFoodBy == Delivery && !s.OnSheetToday && !s.TruckToday {
 		off.Flags = append(off.Flags, "needs added stop")
 	}
 	if u.ShipToday {
@@ -218,7 +244,10 @@ func (m *Model) offer(oi, cases int, shares int64) Offer {
 		u.Pallet.Storage, days(u.DaysLeft), s.Partner.ID, strings.ToLower(s.Event.Type),
 		s.Event.Date.Format("Mon Jan 2"), s.Event.Opens())}
 	why = append(why, fit(m.Pools[o.Pool], s.Partner))
-	if s.TruckToday {
+	switch {
+	case s.TruckToday && s.Event.Type == MobileMarket:
+		why = append(why, "truck already going (mobile market drop)")
+	case s.TruckToday:
 		why = append(why, "truck already going")
 	}
 	if o.NeedsCall {
@@ -279,7 +308,7 @@ type Summary struct {
 	OfferedCases, OfferedPallets, SplitPallets, NeedCall int
 	MoveTodayPallets, MoveTodayCases                     int
 	RerunPallets, RerunCases                             int
-	Check, AtRiskPallets, AtRiskCases                    int
+	Check, AtRiskPallets, AtRiskCases, AtRiskActToday    int
 }
 
 // Summary counts the result. NeedCall counts offer rows.
@@ -312,6 +341,9 @@ func (r Result) Summary() Summary {
 	for _, f := range r.AtRisk {
 		s.AtRiskPallets++
 		s.AtRiskCases += f.Pallet.OpenOrderCases
+		if f.ActToday {
+			s.AtRiskActToday++
+		}
 	}
 	return s
 }
