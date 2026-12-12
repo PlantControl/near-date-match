@@ -8,7 +8,7 @@ Form: https://forms.gle/TWQzDJJZhM32Wtwo8. Closes 3:30 PM. Submit early, update 
 - **Problem:** 1. Near-date food
 - **Project link:** https://github.com/PlantControl/near-date-match
 - **Live link:** none (runs locally or in Docker on MCFB's network)
-- **Demo video:** TODO (about 90 s, link anyone can open)
+- **Demo video:** https://github.com/PlantControl/near-date-match/releases/download/demo-video/near-date-match-demo.mp4 (1:49)
 - **OK to share publicly:** TODO
 
 ## What it does
