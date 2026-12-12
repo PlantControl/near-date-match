@@ -21,7 +21,7 @@ func TestPrintoutHTML(t *testing.T) {
 	r := Result{Params: p, Offers: []Offer{
 		off(a, "P-1", Delivery, tomorrow, 2, "split"),
 		off(b, "P-2", DockPickup, p.Date, 1, "partner pickup today"),
-		off(a, "P-3", Delivery, p.Date, 2, "needs added stop", "ship today", "split"),
+		off(a, "P-3", DockPickup, p.Date, 2, "partner pickup today", "ship today", "split"),
 	}, Check: []Flagged{{Pallet: b}}}
 	r.Offers[1].NeedsCall = true
 	var buf bytes.Buffer
@@ -46,7 +46,7 @@ func TestPrintoutHTML(t *testing.T) {
 	for _, m := range cell.FindAllStringSubmatch(got, -1) {
 		rows = append(rows, strings.Join(m[1:], " "))
 	}
-	want := []string{"PA 2/2 P-3 add stop ", "PB  P-2 dock CALL", "PA 1/2 P-1 truck "}
+	want := []string{"PA 2/2 P-3 dock ", "PB  P-2 dock CALL", "PA 1/2 P-1 truck "}
 	if strings.Join(rows, "|") != strings.Join(want, "|") {
 		t.Errorf("rows\n got %q\nwant %q", rows, want)
 	}

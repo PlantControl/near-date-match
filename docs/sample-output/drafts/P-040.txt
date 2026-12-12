@@ -15,7 +15,7 @@ MCFB has short-life food for your upcoming distribution. It needs to go out soon
   Shared: this pallet is split with 1 other partner; these cases are your part.
 - YOGURT ASST (Refrigerated, pallet PID487519), 11 cases, about 296 lbs, 5 days left, for your pantry day Fri Dec 11 13:00.
   Getting there: your pickup at the MCFB dock today.
-  Shared: this pallet is split with 2 other partners; these cases are your part.
+  Shared: this pallet is split with 1 other partner; these cases are your part.
 - BREAD ASST (Dry, pallet PID487587), 27 cases, about 708 lbs, 5 days left, for your pantry day Fri Dec 11 13:00.
   Getting there: your pickup at the MCFB dock today.
 - BREAD ASST (Dry, pallet PID487605), 40 cases, about 1027 lbs, 5 days left, for your pantry day Fri Dec 11 13:00.

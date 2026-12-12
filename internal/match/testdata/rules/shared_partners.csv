@@ -1,9 +1,10 @@
 partner_id,type,zip,gets_food_by,has_cooler,has_freezer,cold_storage_pallets,dry_storage_pallets,can_take_same_day_offer
-P-01,Church pantry,77301,Delivery,yes,no,1,1,yes
+P-01,Church pantry,77301,Pickup at MCFB dock,yes,no,1,1,yes
 P-02,Church pantry,77301,Pickup at MCFB dock,no,no,0,2,yes
 P-03,Mobile market host,77301,Delivery,no,no,0,0,yes
-P-04,Church pantry,77301,Delivery,no,yes,1,1,yes
+P-04,Church pantry,77301,Pickup at MCFB dock,no,yes,1,1,yes
 P-05,School pantry,77301,Pickup at MCFB dock,yes,yes,2,2,yes
 P-06,Church pantry,77301,Pickup at MCFB dock,yes,no,0.5,1,no
 P-07,Church pantry,77301,Pickup at MCFB dock,yes,no,1,1,call first
 P-08,Church pantry,77301,Pickup at MCFB dock,yes,no,1,1,
+P-09,Church pantry,77301,Delivery,yes,no,1,1,yes

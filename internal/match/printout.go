@@ -34,7 +34,7 @@ func WritePrintoutHTML(w io.Writer, r Result) error {
 	group := map[string]int{}
 	for _, o := range r.Offers {
 		seen[o.Pallet.ID]++
-		row := printRow{Offer: o, How: how(o, r.Params.Date)}
+		row := printRow{Offer: o, How: how(o)}
 		if o.Destinations > 1 {
 			row.Split = strconv.Itoa(seen[o.Pallet.ID]) + "/" + strconv.Itoa(o.Destinations)
 		}
@@ -64,12 +64,9 @@ func WritePrintoutHTML(w io.Writer, r Result) error {
 	return printTmpl.Execute(w, pg)
 }
 
-func how(o Offer, today time.Time) string {
-	switch {
-	case o.Partner.GetsFoodBy == DockPickup:
+func how(o Offer) string {
+	if o.Partner.GetsFoodBy == DockPickup {
 		return "dock"
-	case SameDate(o.Event.Date, today) && slices.Contains(o.Flags, "needs added stop"):
-		return "add stop"
 	}
 	return "truck"
 }
@@ -116,7 +113,7 @@ footer { margin-top: 3pt; border-top: 1.5pt solid #000; padding-top: 2pt; }
 <span class="sign">Approved by ____________________ time ________</span>
 </header>
 <p class="note">Draft: pull only after the office approves. Food-safety calls stay with staff. <b>CALL</b>: office calls the partner first.
-How: dock = partner picks up at our dock; add stop = add to today's truck; truck = scheduled delivery. Split 1/2 = first of 2 partners for that pallet.</p>
+How: dock = partner picks up at our dock (the only way today); truck = scheduled delivery on a later day. Split 1/2 = first of 2 partners for that pallet.</p>
 <main>
 {{- range .Groups}}
 <h2{{if .Ship}} class="ship"{{end}}>{{day .Date}}{{if .Today}} (today){{end}}{{if .Ship}}: SHIP TODAY, last good day{{end}}: {{len .Rows}} rows, {{.Cases}} cases</h2>

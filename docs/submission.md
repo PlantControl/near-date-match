@@ -15,13 +15,13 @@ Form: https://forms.gle/TWQzDJJZhM32Wtwo8. Closes 3:30 PM. Submit early, update 
 
 The problem: about 40% of short-life retail food at MCFB goes to the trash, because placing bread and produce depends on which partners staff happen to know.
 
-Each morning, the tool reads three exports MCFB already has: inventory on hand, partners and the distribution calendar, plus today's delivery sheet if there is one. It returns:
+Each morning, the tool reads three exports MCFB already has: inventory on hand, partners and the distribution calendar. It returns:
 - a ranked offer list placing every short-life case with a partner distribution that can hand it out before its date;
 - a message draft per partner;
 - a one-page pull sheet for the warehouse;
 - separate lists for food-safety checks and for cases at risk on open orders.
 
-On the sample morning it places all 1,883 short-life cases from 56 pallets. Staff approve everything; nothing is sent and nothing writes into Primarius.
+On the sample morning it places all 1,883 short-life cases from 56 pallets. Today's food goes only to partners who pick up at the MCFB dock, because nothing is added to a truck once its order is confirmed. Staff approve everything; nothing is sent and nothing writes into Primarius.
 
 How Claude powers it:
 - **Building it.** We built it with Claude Code. Claude turned the brief and the staff's answers into matching rules, and a second Claude model (Fable) reviewed those rules against the sample data. The review found, for example, that the first rule set would send 1,537 lb to a 6-household pantry.
@@ -31,7 +31,7 @@ How Claude powers it:
 
 ## Who it's for
 
-The Retail Sourcing Coordinator, on the MCFB retail team (stores and partners). The named owner is to be confirmed by MCFB.
+The MCFB Warehouse & Operations team, which runs retail food day to day. A named person is to be confirmed by MCFB.
 
 Today they place near-date food by memory and phone calls. With this tool they start the day with a draft list:
 - who gets which pallet;
@@ -49,12 +49,14 @@ The warehouse lead, who doesn't use Claude, works from the printout.
   - no per-household cap;
   - food can go out on its label date;
   - cold food only goes to partners with refrigeration, or to mobile markets;
+  - nothing is added to a truck once its order is confirmed, so today's food is dock pickup only;
+  - mobile markets are sized to attendance and take no frozen food;
   - no school pantries;
   - six days a week.
 - The CSV, draft and printout outputs; the HTTP API; the Docker image (builds and serves); tests for every rule.
 
 **Faked:**
 - All data is MCFB's invented sample.
-- Two numbers are our own assumptions, not MCFB's: the same-day cutoff (events opening 13:00 or later) and a cap of 2 extra pallets per mobile market.
+- Two numbers are our own assumptions, not MCFB's: the same-day cutoff (events opening 13:00 or later) and 1 pallet per 35 expected households at a mobile market.
 - Open orders have no delivery dates in the export, so the at-risk list is a list to check, not a forecast.
 - Nothing is sent to partners; there is no partner reply loop.

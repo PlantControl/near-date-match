@@ -21,7 +21,6 @@ type Offer struct {
 	Destinations int
 	Event        Event
 	Partner      Partner
-	TruckToday   bool
 	NeedsCall    bool
 	Flags        []string
 	Reason       string
@@ -225,17 +224,14 @@ func (m *Model) offer(oi, cases int, shares int64) Offer {
 	u, s := m.Units[o.Unit], m.Slots[o.Slot]
 	off := Offer{
 		Pallet: u.Pallet, DaysLeft: u.DaysLeft, Cases: cases, Shares: shares,
-		Event: s.Event, Partner: s.Partner, TruckToday: s.TruckToday, NeedsCall: o.NeedsCall,
+		Event: s.Event, Partner: s.Partner, NeedsCall: o.NeedsCall,
 	}
 	if u.Pallet.CasesOnHand > 0 {
 		off.ApproxLbs = int(math.Round(u.Pallet.Lbs * float64(cases) / float64(u.Pallet.CasesOnHand)))
 	}
 	today := SameDate(s.Event.Date, m.Params.Date)
-	if today && s.Partner.GetsFoodBy == DockPickup {
+	if today {
 		off.Flags = append(off.Flags, "partner pickup today")
-	}
-	if today && s.Partner.GetsFoodBy == Delivery && !s.OnSheetToday && !s.TruckToday {
-		off.Flags = append(off.Flags, "needs added stop")
 	}
 	if u.ShipToday {
 		off.Flags = append(off.Flags, "ship today")
@@ -243,12 +239,9 @@ func (m *Model) offer(oi, cases int, shares int64) Offer {
 	why := []string{fmt.Sprintf("%s, %s left: %s %s %s %s",
 		u.Pallet.Storage, days(u.DaysLeft), s.Partner.ID, strings.ToLower(s.Event.Type),
 		s.Event.Date.Format("Mon Jan 2"), s.Event.Opens())}
-	why = append(why, fit(m.Pools[o.Pool], s.Partner))
-	switch {
-	case s.TruckToday && s.Event.Type == MobileMarket:
-		why = append(why, "truck already going (mobile market drop)")
-	case s.TruckToday:
-		why = append(why, "truck already going")
+	why = append(why, fit(m.Pools[o.Pool], s))
+	if today {
+		why = append(why, "pickup at the MCFB dock today")
 	}
 	if o.NeedsCall {
 		ans := string(s.Partner.SameDay)
@@ -261,10 +254,11 @@ func (m *Model) offer(oi, cases int, shares int64) Offer {
 	return off
 }
 
-func fit(pool Pool, pt Partner) string {
+func fit(pool Pool, s Slot) string {
+	pt := s.Partner
 	switch pool.Kind {
 	case MobilePool:
-		return "mobile market hands out off the truck"
+		return fmt.Sprintf("mobile market sized to attendance (%d households)", s.Event.ExpectedHouseholds)
 	case DryPool:
 		return "has dry storage (" + palletCount(pt.DryPallets) + ")"
 	}
@@ -288,7 +282,7 @@ func (m *Model) overflow(ui, cases int) Overflow {
 	if !m.hasOption(ui) {
 		cause = "no open partner event fits its storage and date"
 	}
-	o.Reason = fmt.Sprintf("%s, %s left: %s; local phone round or small truck first, Houston Food Bank last.", o.Action, days(u.DaysLeft), cause)
+	o.Reason = fmt.Sprintf("%s, %s left: %s; phone round to partners who can pick up, then Houston Food Bank.", o.Action, days(u.DaysLeft), cause)
 	return o
 }
 

@@ -46,10 +46,11 @@ func TestRunGolden(t *testing.T) {
 	golden(t, "summary.txt", []byte(strings.ReplaceAll(stdout.String(), out, "OUT")))
 }
 
-func TestRunWithoutDeliverySheet(t *testing.T) {
+func TestDeliverySheetIgnored(t *testing.T) {
+	rules := "../../internal/match/testdata/rules"
 	data := t.TempDir()
 	for _, name := range []string{match.InventoryFile, match.PartnersFile, match.CalendarFile} {
-		b, err := os.ReadFile(filepath.Join("../../internal/match/testdata/rules", name))
+		b, err := os.ReadFile(filepath.Join(rules, name))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -57,20 +58,25 @@ func TestRunWithoutDeliverySheet(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	out := t.TempDir()
-	var stdout, stderr bytes.Buffer
-	if code := cli([]string{"run", "-data", data, "-out", out}, &stdout, &stderr); code != 0 {
-		t.Fatalf("exit %d: %s", code, stderr.String())
+	run := func(dir string) (string, string) {
+		out := t.TempDir()
+		var stdout, stderr bytes.Buffer
+		if code := cli([]string{"run", "-data", dir, "-out", out}, &stdout, &stderr); code != 0 {
+			t.Fatalf("exit %d: %s", code, stderr.String())
+		}
+		offers, err := os.ReadFile(filepath.Join(out, "offers.csv"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return stdout.String(), string(offers)
 	}
-	if !strings.Contains(stdout.String(), "No delivery sheet found") {
-		t.Errorf("stdout = %s", stdout.String())
+	withOut, without := run(data)
+	withSheet, with := run(rules)
+	if with != without || strings.Contains(with, "truck already going") {
+		t.Errorf("delivery sheet changed offers:\n%s\n---\n%s", with, without)
 	}
-	offers, err := os.ReadFile(filepath.Join(out, "offers.csv"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(strings.ReplaceAll(string(offers), "truck already going (mobile market drop)", ""), "truck already going") {
-		t.Errorf("truck without a sheet:\n%s", offers)
+	if strings.Contains(withOut, "Delivery sheet") || !strings.Contains(withSheet, "Delivery sheet read but not used") {
+		t.Errorf("stdout without sheet:\n%s\nwith sheet:\n%s", withOut, withSheet)
 	}
 }
 
@@ -83,6 +89,7 @@ func TestRunErrors(t *testing.T) {
 		{[]string{"run", "-data", "../../internal/match/testdata/bad"}, "p1_inventory_on_hand.csv:3: column est_days_left"},
 		{[]string{"run", "-date", "Dec 11"}, `-date "Dec 11": want YYYY-MM-DD`},
 		{[]string{"run", "-same-day-cutoff", "1pm"}, "-same-day-cutoff"},
+		{[]string{"run", "-data", "../../data/sample", "-mobile-households-per-pallet", "0"}, "mobile households per pallet"},
 	} {
 		var stdout, stderr bytes.Buffer
 		if code := cli(tc.args, &stdout, &stderr); code != 1 || !strings.Contains(stderr.String(), tc.want) {

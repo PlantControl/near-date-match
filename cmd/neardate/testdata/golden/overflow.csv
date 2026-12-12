@@ -1,2 +1,2 @@
 pallet_id,item_description,storage,location,est_days_left,est_basis,free_cases,cases_left,action,reason
-F2,CHICKEN,Frozen,F-01,2,category shelf life (our estimate),20,20,re-run tomorrow,"re-run tomorrow, 2 days left: partner room taken by more urgent pallets; local phone round or small truck first, Houston Food Bank last."
+F2,CHICKEN,Frozen,F-01,2,category shelf life (our estimate),20,20,re-run tomorrow,"re-run tomorrow, 2 days left: partner room taken by more urgent pallets; phone round to partners who can pick up, then Houston Food Bank."

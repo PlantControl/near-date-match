@@ -5,35 +5,29 @@ Subject: Near-date food offer from MCFB, Fri Dec 11
 
 MCFB has short-life food for your upcoming distribution. It needs to go out soon:
 
-- BANANAS (Dry, pallet PID487307), 4 cases, about 162 lbs, 2 days left, for your meal service Sat Dec 12 10:00.
-  Getting there: MCFB delivery.
-  Shared: this pallet is split with 1 other partner; these cases are your part.
-- BREAD ASST (Dry, pallet PID487632), 27 cases, about 683 lbs, 2 days left, for your meal service Sat Dec 12 10:00.
-  Getting there: MCFB delivery.
-- PASTRY/SWEETS ASST (Dry, pallet PID487640), 15 cases, about 315 lbs, 2 days left, for your meal service Sat Dec 12 10:00.
-  Getting there: MCFB delivery.
-- PASTRY/SWEETS ASST (Dry, pallet PID487659), 32 cases, about 664 lbs, 2 days left, for your meal service Sat Dec 12 10:00.
-  Getting there: MCFB delivery.
-- DELI MEALS ASST (Refrigerated, pallet PID487714), 13 cases, about 245 lbs, 2 days left, for your meal service Sat Dec 12 10:00.
+- SANDWICHES/SALADS RTE (Refrigerated, pallet PID487728), 5 cases, about 69 lbs, 2 days left, for your meal service Sat Dec 12 10:00.
   Getting there: MCFB delivery.
   Shared: this pallet is split with 2 other partners; these cases are your part.
-- SANDWICHES/SALADS RTE (Refrigerated, pallet PID487719), 2 cases, about 30 lbs, 2 days left, for your meal service Sat Dec 12 10:00.
+- SANDWICHES/SALADS RTE (Refrigerated, pallet PID487730), 28 cases, about 428 lbs, 2 days left, for your meal service Sat Dec 12 10:00.
   Getting there: MCFB delivery.
   Shared: this pallet is split with 1 other partner; these cases are your part.
-- SANDWICHES/SALADS RTE (Refrigerated, pallet PID487728), 23 cases, about 319 lbs, 2 days left, for your meal service Sat Dec 12 10:00.
+- PASTRY/SWEETS ASST (Dry, pallet PID487652), 30 cases, about 556 lbs, 3 days left, for your meal service Sat Dec 12 10:00.
   Getting there: MCFB delivery.
-  Shared: this pallet is split with 1 other partner; these cases are your part.
-- BANANAS (Dry, pallet PID487304), 26 cases, about 1074 lbs, 3 days left, for your meal service Sat Dec 12 10:00.
+- PASTRY/SWEETS ASST (Dry, pallet PID487663), 43 cases, about 840 lbs, 3 days left, for your meal service Sat Dec 12 10:00.
   Getting there: MCFB delivery.
-- BREAD ASST (Dry, pallet PID487592), 29 cases, about 748 lbs, 3 days left, for your meal service Sat Dec 12 10:00.
+- BANANAS (Dry, pallet PID487322), 31 cases, about 1257 lbs, 4 days left, for your meal service Sat Dec 12 10:00.
   Getting there: MCFB delivery.
-- BREAD ASST (Dry, pallet PID487614), 37 cases, about 875 lbs, 3 days left, for your meal service Sat Dec 12 10:00.
+- SWEET POTATOES (Dry, pallet PID487411), 39 cases, about 1499 lbs, 4 days left, for your meal service Sat Dec 12 10:00.
   Getting there: MCFB delivery.
-- PASTRY/SWEETS ASST (Dry, pallet PID487648), 25 cases, about 510 lbs, 3 days left, for your meal service Sat Dec 12 10:00.
+- BREAD ASST (Dry, pallet PID487591), 40 cases, about 962 lbs, 4 days left, for your meal service Sat Dec 12 10:00.
   Getting there: MCFB delivery.
-- PASTRY/SWEETS ASST (Dry, pallet PID487652), 18 cases, about 333 lbs, 3 days left, for your meal service Sat Dec 12 10:00.
+- BREAD ASST (Dry, pallet PID487597), 46 cases, about 1144 lbs, 4 days left, for your meal service Sat Dec 12 10:00.
   Getting there: MCFB delivery.
-  Shared: this pallet is split with 1 other partner; these cases are your part.
+- BREAD ASST (Dry, pallet PID487621), 41 cases, about 1045 lbs, 4 days left, for your meal service Sat Dec 12 10:00.
+  Getting there: MCFB delivery.
+- BREAD ASST (Dry, pallet PID487636), 16 cases, about 368 lbs, 4 days left, for your meal service Sat Dec 12 10:00.
+  Getting there: MCFB delivery.
+  Shared: this pallet is split with 2 other partners; these cases are your part.
 
 Please confirm by ____ (time) whether you can take this. If we don't hear back, we will offer it to another partner.
 

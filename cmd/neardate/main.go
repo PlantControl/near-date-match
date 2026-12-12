@@ -90,7 +90,7 @@ func runCmd(args []string, stdout, stderr io.Writer) error {
 	cutoff := fl.String("same-day-cutoff", def.SameDayCutoff.String(), "earliest opening time for a same-day offer, HH:MM (assumption)")
 	fl.IntVar(&p.Horizon, "horizon", def.Horizon, "days ahead to look")
 	fl.IntVar(&p.SharesPerPallet, "shares-per-pallet", def.SharesPerPallet, "planning shares per pallet")
-	fl.IntVar(&p.MobileExtraPallets, "mobile-extra-pallets", def.MobileExtraPallets, "pallets a mobile market can hand out off the truck (assumption)")
+	fl.IntVar(&p.MobileHouseholdsPerPallet, "mobile-households-per-pallet", def.MobileHouseholdsPerPallet, "mobile market households served per pallet, about 1 case each (assumption)")
 	if err := fl.Parse(args); err != nil {
 		return err
 	}
@@ -147,10 +147,11 @@ func writeFile(path string, write func(io.Writer) error) error {
 
 func printSummary(w io.Writer, r match.Result, g match.Baseline, sheets bool, out string) {
 	p, s := r.Params, r.Summary()
-	fmt.Fprintf(w, "Run %s, horizon %d days, %d shares/pallet, same-day cutoff %s (assumption), mobile market cap %d pallets (assumption)\n",
-		p.Date.Format(time.DateOnly), p.Horizon, p.SharesPerPallet, p.SameDayCutoff, p.MobileExtraPallets)
-	if !sheets {
-		fmt.Fprintln(w, "No delivery sheet found: truck_today only for mobile market drops.")
+	fmt.Fprintf(w, "Run %s, horizon %d days, %d shares/pallet, same-day cutoff %s (assumption), mobile market 1 pallet per %d households (assumption)\n",
+		p.Date.Format(time.DateOnly), p.Horizon, p.SharesPerPallet, p.SameDayCutoff, p.MobileHouseholdsPerPallet)
+	fmt.Fprintln(w, "Today: dock pickups only (nothing is added to a confirmed truck).")
+	if sheets {
+		fmt.Fprintln(w, "Delivery sheet read but not used.")
 	}
 	fmt.Fprintf(w, "Offered: %d cases from %d pallets (%d split), %d offers need a call\n", s.OfferedCases, s.OfferedPallets, s.SplitPallets, s.NeedCall)
 	fmt.Fprintf(w, "Overflow: move today %d pallets / %d cases; re-run tomorrow %d pallets / %d cases\n", s.MoveTodayPallets, s.MoveTodayCases, s.RerunPallets, s.RerunCases)

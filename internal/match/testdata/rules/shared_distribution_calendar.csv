@@ -11,3 +11,6 @@ date,partner_id,distribution_type,start_time,food_drop_time,expected_households,
 2026-12-12,P-06,Pantry day,10:00,,20,,no
 2026-12-11,P-07,Pantry day,16:00,,20,,no
 2026-12-11,P-08,Pantry day,16:00,,20,,no
+2026-12-12,P-03,Mobile market,17:00,16:00,70,8,no
+2026-12-11,P-09,Pantry day,16:00,,20,,no
+2026-12-12,P-09,Pantry day,10:00,,20,,no

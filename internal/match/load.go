@@ -126,13 +126,8 @@ type Stop struct {
 	Window        string
 }
 
-// WindowStart parses the start of a "09:00-11:00" window.
-func (s Stop) WindowStart() (Clock, error) {
-	start, _, _ := strings.Cut(s.Window, "-")
-	return ParseClock(start)
-}
-
-// Input is everything Run reads. Stops may be empty.
+// Input is everything Run reads. Stops (delivery sheets) are loaded for
+// compatibility but do not affect the match.
 type Input struct {
 	Pallets  []Pallet
 	Partners []Partner
