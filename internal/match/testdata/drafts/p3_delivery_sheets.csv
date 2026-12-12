@@ -1,0 +1,2 @@
+date,driver,stop_type,who,order_no,time_partner_chose,window_given,pallets_dry,pallets_refrigerated,pallets_frozen,stop_order,truck,handwritten_note
+2026-12-11,Driver A,Delivery,Y-01,SO1,09:30,09:00-11:00,1,0,0,,,

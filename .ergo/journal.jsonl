@@ -32,3 +32,5 @@
 {"version":1,"task_id":"6YPTLP","kind":"claim","at":"2026-12-12T18:33:08.876406Z","agent":"coordinator@wt-6YPTLP"}
 {"version":1,"task_id":"6YPTLP","kind":"done","at":"2026-12-12T18:36:20.664567Z","agent":"coordinator@wt-6YPTLP","text":"Greedy baseline; cooler-short fixture optimizer 40 vs greedy 20; sample tie 1883"}
 {"version":1,"task_id":"T4JJUQ","kind":"done","at":"2026-12-12T18:36:20.684465Z","agent":"coordinator@wt-T4JJUQ","text":"fifo_flags.csv; 9 of 14 sorted pallets flagged on sample (M3000)"}
+{"version":1,"task_id":"KYAWOE","kind":"claim","at":"2026-12-12T18:36:26.56791Z","agent":"coordinator@wt-weights"}
+{"version":1,"task_id":"OVE7MA","kind":"claim","at":"2026-12-12T18:36:26.584646Z","agent":"coordinator@wt-weights"}
