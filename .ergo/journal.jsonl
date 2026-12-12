@@ -52,3 +52,5 @@
 {"version":1,"task_id":"D54LWP","kind":"done","at":"2026-12-12T19:04:24.574671Z","agent":"coordinator@wt-D54LWP","text":"3 rules + tests; sample: 3 call rows, 3 truck rows (P-092), 2 act today"}
 {"version":1,"task_id":"XNYYJE","kind":"created","at":"2026-12-12T19:04:24.600781Z"}
 {"version":1,"task_id":"MVKLHA","kind":"created","at":"2026-12-12T19:04:39.292308Z"}
+{"version":1,"task_id":"GE6QKY","kind":"created","at":"2026-12-12T19:34:07.608805Z"}
+{"version":1,"task_id":"GE6QKY","kind":"claim","at":"2026-12-12T19:34:17.37334Z","agent":"coordinator@wt-GE6QKY"}

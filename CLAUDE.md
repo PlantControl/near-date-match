@@ -18,7 +18,7 @@ Houston Claude Code Impact Lab, Sat Dec 12, 2026, for the Montgomery County Food
 
 ## Plan
 
-Owner/user: MCFB retail team (stores & partners); named person to confirm before handoff. Warehouse lead gets the printout. Partner yes-reply system out of scope.
+Owner/user: MCFB Warehouse & Operations team (staff interview); named person to confirm before handoff. Warehouse lead gets the printout. Partner yes-reply system out of scope.
 
 Order: offers.csv + overflow → per-partner message drafts → one-page printout → extras (sorted-pallet "oldest first" flags; optimizer vs greedy on a cooler-short case).
 
@@ -31,13 +31,14 @@ Shape: one engine, two front doors, stateless, no DB, writes nowhere but its out
 Inputs (`data/sample/`): `p1_inventory_on_hand.csv`, `shared_partners.csv`, `shared_distribution_calendar.csv`; optional `p3_delivery_sheets.csv` (MCFB truck stops Dec 7–11; 11 partner deliveries / 10 partners on Dec 11). Run date Fri 2026-12-11 (export 6:30 AM); run date is a flag.
 
 Staff answers (in the room, Dec 12; raw notes in `Q-A.md`):
-- Owner: keep flexible: MCFB retail team (stores & partners); named person to confirm before handoff.
+- Owner: superseded by interview below (Warehouse & Operations).
 - Retail pallets may be split with no minimum lot. No per-household limit (households pass food on).
 - Food can go out on its label date; category shelf-life estimates are fine.
 - A partner needs refrigeration to take cold food; storage pallet figures are the cap. Mobile markets take refrigerated food.
 - Retail pickup and distribution run 6 days a week (Saturday moves).
 - School pantries do not accept short-notice perishables.
 - Baseline: about 40% of short-life retail food goes to trash today. Org-wide waste reported 3.5–4% average, 7.5% max in a recent month. No visibility into partner waste.
+- Interview with MCFB staff (Dec 12, recording; transcript kept out of git): daily owner = **Warehouse & Operations team** ("air traffic controller" for retail food; HEB picked up 5×/week). Partner deliveries run 6 AM–noon, done by 13:30 latest; mobile market drops after. **Nothing is added to a truck once its order is confirmed**; emergencies are partner pickups. Mobile markets: no pallet limit, food sized to attendance; no frozen (outdoors). All trucks are big: no small-truck overflow. Call first = same-day "for the most part"; goal is partner gets retail food same day or next day.
 - Research on sample data (Fable, Dec 12; invented data, so medium confidence at best): `call first` means same-day only (README: "unplanned load today"); mobile market drop (16:00) is an MCFB truck already going; Sunday is the only day off (user); order exports carry delivery dates per item, not per pallet, and don't reconcile with `cases_on_open_orders`; 2 extra pallets per mobile market fits `pallets_planned` 8–10; no data on small-truck overflow, frozen at markets, or a same-day cutoff.
 - Unanswered: same-day cutoff, overflow local vs Houston Food Bank, holding cases off the portal, open-order delivery dates, real date fields.
 
