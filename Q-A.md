@@ -1,3 +1,5 @@
+> Superseded in part by the staff interview of Dec 12 (CLAUDE.md "Staff answers"): nothing is added to a confirmed truck, no small trucks, mobile markets sized to attendance, owner Warehouse & Operations.
+
 Answers from MCFB staff (in the room, Dec 12) to the assumptions the model uses, recorded in CLAUDE.md Plan. The defaults came from our own and a Fable review of the sample data, not from MCFB.
 
 1. Owner: is the Retail Sourcing Coordinator the staff owner who runs this each morning?

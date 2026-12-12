@@ -1,3 +1,5 @@
+> Superseded in part by the staff interview of Dec 12 (CLAUDE.md "Staff answers"): nothing is added to a confirmed truck, no small trucks, mobile markets sized to attendance, owner Warehouse & Operations.
+
 Fable research Dec 12 (sample data; medium confidence at best):
 - Owner: retail team. Retail Sourcing Coordinator runs it, Programs staff send offers (inference).
 - Same-day cutoff: none in the data. Keep 13:00; ask the Transportation Supervisor.

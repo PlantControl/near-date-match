@@ -56,3 +56,4 @@
 {"version":1,"task_id":"GE6QKY","kind":"claim","at":"2026-12-12T19:34:17.37334Z","agent":"coordinator@wt-GE6QKY"}
 {"version":1,"task_id":"H2MTUY","kind":"done","at":"2026-12-12T19:42:08.239621Z","text":"Closed: no more staff time. Remaining unknowns (owner name, holding cases off portal, real date fields, adding to unprocessed orders) go in README as handoff open questions."}
 {"version":1,"task_id":"XNYYJE","kind":"cancel","at":"2026-12-12T19:44:08.959173Z","text":"Moot: GE6QKY excludes run-date mobile markets (dock pickup only today)"}
+{"version":1,"task_id":"GE6QKY","kind":"done","at":"2026-12-12T19:46:26.055753Z","agent":"coordinator@wt-GE6QKY","text":"Dock-only today, no truck tier, mobile cap by households; sample 56/1883, 0 call"}

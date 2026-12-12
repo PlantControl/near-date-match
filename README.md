@@ -136,6 +136,14 @@ Go, standard library only. `internal/match` builds a min-cost flow: pallets (in 
 - A Warehouse & Operations team member runs it each morning, reviews the offers and calls, sends the drafts, and prints the pull sheet for the warehouse lead.
 - Staff confirm the same-day cutoff and households per pallet at mobile markets.
 
+## Open questions for MCFB (not answered on the day)
+
+- Who, by name, on the Warehouse & Operations team owns it?
+- Can staff hold offered cases off the portal so they aren't ordered twice?
+- Which date fields do real Primarius pallet records hold? Is there a label or use-by date?
+- Can short-life food be added to a partner's order before it is processed (48 h ahead), for next-day delivery partners? The brief says staff do this by hand today; the tool doesn't model it yet.
+- Should "call first" partners get same-day food? Right now the call penalty pushes it to the next day.
+
 ## What we'd build next
 
 - Open-order delivery dates in the export, so at-risk becomes a real forecast.
