@@ -4,7 +4,7 @@ package flow
 import (
 	"errors"
 
-	"github.com/jamestjsp/near-date-match/internal/int128"
+	"github.com/PlantControl/near-date-match/internal/int128"
 )
 
 // Arc is a directed arc with inclusive bounds Lower ≤ flow ≤ Capacity and a

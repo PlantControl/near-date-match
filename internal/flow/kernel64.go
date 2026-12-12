@@ -4,7 +4,7 @@ import (
 	"math"
 	"math/bits"
 
-	"github.com/jamestjsp/near-date-match/internal/int128"
+	"github.com/PlantControl/near-date-match/internal/int128"
 )
 
 // The 64-bit kernel runs the same algorithm as the 128-bit one when its
