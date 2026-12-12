@@ -3,7 +3,7 @@ package flow_test
 import (
 	"fmt"
 
-	"github.com/PlantControl/near-date-match/internal/flow"
+	"github.com/jamestjsp/near-date-match/internal/flow"
 )
 
 // The README example.

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/PlantControl/near-date-match/internal/int128"
+	"github.com/jamestjsp/near-date-match/internal/int128"
 )
 
 // The cases below are ported from the Python package's oracle tests.

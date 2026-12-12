@@ -1,6 +1,6 @@
 package flow
 
-import "github.com/PlantControl/near-date-match/internal/int128"
+import "github.com/jamestjsp/near-date-match/internal/int128"
 
 type edge128 struct {
 	capacity int128.Int
