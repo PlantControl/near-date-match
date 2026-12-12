@@ -9,7 +9,7 @@
 
 For MCFB's Warehouse & Operations team: each morning, turn the inventory export into a ranked list of which short-life pallets to offer to which partner distribution, before the food spoils.
 
-**Limits:** On the sample, a simple closest-date-first rule also places every case; the optimizer matters when storage runs short (shown on a hand-built test case). Days left are category estimates, not real dates. No staff member has reviewed an output, and we haven't shown it cuts waste: that needs real date fields and a pilot week comparing what gets trashed.
+**Limits:** On the sample, a simple closest-date-first rule also places every case; the optimizer matters when storage runs short (shown on a hand-built test case). Days left are category estimates, not real dates. No staff member has reviewed an output, and I haven't shown it cuts waste: that needs real date fields and a pilot week comparing what gets trashed.
 
 ## Who it's for
 

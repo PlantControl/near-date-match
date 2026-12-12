@@ -23,7 +23,7 @@ Each morning, the tool reads three exports MCFB already has: inventory on hand, 
 
 On the sample morning it places all 1,883 short-life cases from 56 pallets. Today's food goes only to partners who pick up at the MCFB dock, because nothing is added to a truck once its order is confirmed. Staff approve everything; nothing is sent and nothing writes into Primarius.
 
-**Limits:** On the sample, a simple closest-date-first rule also places every case; the optimizer matters when storage runs short (shown on a hand-built test case). Days left are category estimates, not real dates. No staff member has reviewed an output, and we haven't shown it cuts waste: that needs real date fields and a pilot week comparing what gets trashed.
+**Limits:** On the sample, a simple closest-date-first rule also places every case; the optimizer matters when storage runs short (shown on a hand-built test case). Days left are category estimates, not real dates. No staff member has reviewed an output, and I haven't shown it cuts waste: that needs real date fields and a pilot week comparing what gets trashed.
 
 How Claude powers it:
 - **Building it.** I built it with Claude Code. Claude turned the brief and the staff's answers into matching rules, and a second Claude model (Fable) reviewed those rules against the sample data. The review found, for example, that the first rule set would send 1,537 lb to a 6-household pantry.
@@ -39,7 +39,7 @@ Today they place near-date food by memory and phone calls. With this tool they s
 - who gets which pallet;
 - why;
 - who needs a call first;
-- what must move today.
+- what to check today.
 
 The warehouse lead, who doesn't use Claude, works from the printout.
 
