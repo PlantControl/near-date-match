@@ -97,7 +97,7 @@ h1 { font-size: 12pt; margin: 0; }
 .note { margin: 0 0 2pt; }
 main { column-count: 2; column-gap: 10pt; column-rule: 0.5pt solid #000; }
 h2 { font-size: 9pt; margin: 2pt 0 1pt; padding: 1pt 2pt; border: 1pt solid #000; break-after: avoid; }
-h2.ship { background: #000; color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+h2.ship { border-width: 2.5pt; text-decoration: underline; }
 table { width: 100%; table-layout: fixed; border-collapse: collapse; }
 th, td { padding: 0.5pt 1.5pt; white-space: nowrap; overflow: hidden; text-align: left; }
 th { border-bottom: 0.75pt solid #000; }
