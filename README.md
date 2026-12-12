@@ -3,11 +3,13 @@
 **Team:** to be named
 **Problem:** Near-date food
 **Built at:** Houston Claude Code Impact Lab, December 12, 2026
-**Demo video (1:49):** https://github.com/PlantControl/near-date-match/releases/download/demo-video/near-date-match-demo.mp4
+**Demo video (1:45):** https://github.com/PlantControl/near-date-match/releases/download/demo-video/near-date-match-demo.mp4
 
 ## In one line
 
 For MCFB's Warehouse & Operations team: each morning, turn the inventory export into a ranked list of which short-life pallets to offer to which partner distribution, before the food spoils.
+
+**Limits:** On the sample, a simple closest-date-first rule also places every case; the optimizer matters when storage runs short (shown on a hand-built test case). Days left are category estimates, not real dates. No staff member has reviewed an output, and we haven't shown it cuts waste: that needs real date fields and a pilot week comparing what gets trashed.
 
 ## Who it's for
 
@@ -15,7 +17,7 @@ The MCFB Warehouse & Operations team, which runs retail food day to day. A named
 
 ## What it does
 
-Reads the morning CSV exports and finds the best placement for every pallet with 0–5 days left, using an exact min-cost-flow solver. Each partner event gets only what its storage fits. The most urgent pallets are placed first. Today's food goes only to partners who pick up at the MCFB dock, because nothing is added to a truck once its order is confirmed. Nothing writes into Primarius and nothing is sent.
+Reads the morning CSV exports and finds the best placement, under the rules below, for every pallet with 0–5 days left, using an exact min-cost-flow solver. Each partner event gets only what its storage fits. The most urgent pallets are placed first. Today's food goes only to partners who pick up at the MCFB dock, because nothing is added to a truck once its order is confirmed. Nothing writes into Primarius and nothing is sent.
 
 **What goes in** (CSV exports, columns in `data/sample/README.md`):
 - `p1_inventory_on_hand.csv`: pallets on hand (required)
@@ -59,6 +61,7 @@ Offered: 1883 cases from 56 pallets (18 split), 0 offers need a call
 Overflow: move today 0 pallets / 0 cases; re-run tomorrow 0 pallets / 0 cases
 Food-safety check: 22 pallets
 At risk (open orders): 37 pallets / 145 cases, 2 act today (no delivery day left)
+Versus by hand (closest date first): optimizer placed 1883 cases, greedy 1883; overflow 0 vs 0 cases
 Wrote 6 files and 14 drafts to out.
 ```
 
@@ -128,7 +131,7 @@ Go, standard library only. `internal/match` builds a min-cost flow: pallets (in 
 **Where Claude comes in:**
 - **Building it.** We built it with Claude Code. Claude turned the brief and MCFB staff's answers into rules. A second Claude model (Fable) reviewed the rules against the sample data and caught problems: the first rule set would have sent 1,537 lb to a 6-household pantry.
 - **Parallel work.** Parallel Claude subagents built each piece in its own branch, and we reviewed and merged them.
-- **Running it.** Office staff run it with Claude.
+- **Running it.** Office staff would run it with Claude.
 - **No guessing.** Placement is an exact optimization, not an LLM guess, so the same exports always give the same, checkable list.
 
 ## The optimization
@@ -162,7 +165,7 @@ The synthetic inputs are deliberately dense: most pallets can go to most events.
 **Rigor beyond the solver:**
 - A fixture test for every rule.
 - Invariant checks on every run: every case is placed or listed, and every capacity holds.
-- A greedy baseline: when cooler space is short, "closest date first" places 20 cases and the optimizer places 40.
+- A greedy baseline: on a hand-built cooler-short test case, "closest date first" places 20 cases and the optimizer 40. On the sample both place all 1,883.
 - Rules revised in three rounds: an independent Fable review against the data, staff answers in the room, and a recorded staff interview.
 
 ## What the food bank would need to use this
