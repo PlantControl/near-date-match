@@ -1,9 +1,9 @@
 # near-date-match
 
-**Team:** to be named
+**Team:** solo, James Joseph
 **Problem:** Near-date food
 **Built at:** Houston Claude Code Impact Lab, December 12, 2026
-**Demo video (1:45):** https://github.com/PlantControl/near-date-match/releases/download/demo-video/near-date-match-demo.mp4
+**Demo video (1:48):** https://github.com/PlantControl/near-date-match/releases/download/demo-video/near-date-match-demo.mp4
 
 ## In one line
 
@@ -129,8 +129,8 @@ CLI flags (`-same-day-cutoff`) or form fields (`same_day_cutoff`):
 Go, standard library only. `internal/match` builds a min-cost flow: pallets (in shares) → partner events whose storage fits → sink, plus an overflow arc that costs more for the most urgent pallets. `internal/flow` (copied from or-solver-kit d876045) solves it exactly, and `flow.Verify` checks every result. Costs, highest weight first: urgency, needs a call (today only), earlier event, more households. `cmd/neardate` holds the CLI and HTTP service.
 
 **Where Claude comes in:**
-- **Building it.** We built it with Claude Code. Claude turned the brief and MCFB staff's answers into rules. A second Claude model (Fable) reviewed the rules against the sample data and caught problems: the first rule set would have sent 1,537 lb to a 6-household pantry.
-- **Parallel work.** Parallel Claude subagents built each piece in its own branch, and we reviewed and merged them.
+- **Building it.** I built it with Claude Code. Claude turned the brief and MCFB staff's answers into rules. A second Claude model (Fable) reviewed the rules against the sample data and caught problems: the first rule set would have sent 1,537 lb to a 6-household pantry.
+- **Parallel work.** Parallel Claude subagents built each piece in its own branch, and I reviewed and merged them.
 - **Running it.** Office staff would run it with Claude.
 - **No guessing.** Placement is an exact optimization, not an LLM guess, so the same exports always give the same, checkable list.
 
@@ -182,14 +182,14 @@ The synthetic inputs are deliberately dense: most pallets can go to most events.
 - Can short-life food be added to a partner's order before it is processed (48 h ahead), for next-day delivery partners? The brief says staff do this by hand today; the tool doesn't model it yet.
 - Should "call first" partners get same-day food? Right now the call penalty pushes it to the next day.
 
-## What we'd build next
+## What I'd build next
 
 - Open-order delivery dates in the export, so at-risk becomes a real forecast.
 - A partner yes/no reply loop (out of scope today).
 
 ## Team
 
-- To be named.
+- James Joseph (solo), building with Claude Code.
 
 ## Dev
 
