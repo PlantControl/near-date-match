@@ -1,0 +1,8 @@
+.git
+.ergo
+.env
+*.local
+out
+neardate
+data
+docs

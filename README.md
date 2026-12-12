@@ -1,22 +1,137 @@
 # near-date-match
 
-Matches short-life pallets to partner distributions for the Montgomery County Food Bank (Impact Lab problem 1). Reads exports, writes a ranked offer list for staff to approve. Nothing writes into Primarius.
+**Team:** to be named
+**Problem:** Near-date food
+**Built at:** Houston Claude Code Impact Lab, December 12, 2026
 
-## Layout
+## In one line
 
-- `cmd/neardate`: command-line tool
-- `internal/flow`: exact min-cost flow and assignment solver
-- `internal/int128`: 128-bit integer arithmetic used by the solver
-- `data/sample`: invented sample exports from MCFB, columns in its README
-- `docs/brief.md`: the problem brief; `docs/hackathon`: submitting and judging
+For MCFB's retail team: each morning, turn the inventory export into a ranked list of which short-life pallets to offer to which partner distribution, before the food spoils.
 
-`internal/flow` and `internal/int128` are copied from `or-solver-kit` (commit d876045) with their tests and fixtures.
+## Who it's for
 
-## Setup
+Owner: the MCFB retail team (stores & partners); the named person is still to be confirmed. Today, about 40% of short-life retail food goes to the trash (org-wide waste is about 3.5–4% on average, with a high of 7.5% in a recent month). Matching pallets to partners by hand is slow, so food runs out of days while it sits in the cooler. With this tool the team starts the day with a draft list, partner messages and a pull sheet. The warehouse lead gets the one-page printout and doesn't need Claude.
 
-Go 1.27 or later. No cgo.
+## What it does
+
+Reads the morning CSV exports and finds the best placement for every pallet with 0–5 days left, using an exact min-cost-flow solver. Each partner event gets only what its storage fits. The most urgent pallets are placed first, and partners already on today's truck are preferred. Nothing writes into Primarius and nothing is sent.
+
+**What goes in** (CSV exports, columns in `data/sample/README.md`):
+- `p1_inventory_on_hand.csv`: pallets on hand (required)
+- `shared_partners.csv`: partner storage and same-day answers (required)
+- `shared_distribution_calendar.csv`: partner distribution events (required)
+- `p3_delivery_sheets.csv`: today's truck stops (optional; if it is missing, no partner counts as "truck today")
+
+**What comes out:**
+- `offers.csv`: ranked offers (pallet, cases, partner, event, reason, needs_call, flags)
+- `overflow.csv`: cases no partner can take ("move today" or "re-run tomorrow")
+- `check.csv`: pallets with no days-left estimate or a passed one, for a food-safety call
+- `at_risk.csv`: short-life cases held on open orders
+- `fifo_flags.csv`: sorted pallets where "oldest first" is wrong
+- `drafts/<partner_id>.txt`: one message draft per partner
+- `printout.html`: one-page pull sheet for the warehouse
+
+**What a person still decides:**
+- Food safety: everything on `check.csv`, and whether any pallet still goes out at all.
+- Final destination: every offer is a suggestion. Staff approve, change or drop it.
+- Calls: offers marked `needs_call` (the partner answered "call first", or nothing, to same-day offers).
+- Splits: approve any pallet split across partners.
+- Overflow: local phone round, small truck, or Houston Food Bank.
+- Sending: drafts are text only. Staff edit and send them; the tool sends nothing.
+
+## How to try it
+
+### Command line (Go 1.27+)
 
 ```sh
-go test ./...
-go build ./cmd/neardate
+go run ./cmd/neardate run -data data/sample -out out
 ```
+
+Writes everything above to `out/`. On the sample (run date Fri 2026-12-11) it prints:
+
+```
+Offered: 1883 cases from 56 pallets (22 split), 6 offers need a call
+Overflow: move today 0 pallets / 0 cases; re-run tomorrow 0 pallets / 0 cases
+Food-safety check: 22 pallets
+At risk (open orders): 37 pallets / 145 cases
+Wrote 6 files and 14 drafts to out.
+```
+
+For the morning run, put today's exports in a folder and pass `-data <folder> -date YYYY-MM-DD`.
+
+### HTTP service (Docker)
+
+```sh
+docker build -t neardate .
+docker run -p 8080:8080 neardate
+```
+
+Without Docker: `go run ./cmd/neardate serve -addr :8080`.
+
+```sh
+cd data/sample
+curl -s http://localhost:8080/healthz
+curl -s -F inventory=@p1_inventory_on_hand.csv -F partners=@shared_partners.csv \
+  -F calendar=@shared_distribution_calendar.csv -F deliveries=@p3_delivery_sheets.csv \
+  -F date=2026-12-11 http://localhost:8080/v1/match | jq .summary
+```
+
+- `POST /v1/match`, a multipart form. Files: `inventory`, `partners`, `calendar`, and optionally `deliveries`. It returns JSON: `params`, `offers`, `overflow`, `check`, `at_risk`, `fifo_flags` (rows keyed by the CSV column names), `drafts` (partner_id → text) and `summary`.
+- `?format=csv&list=offers|overflow|check|at_risk|fifo_flags` returns that CSV.
+- `?format=html` returns the printout.
+- Errors come back as 400 with `{"error": "inventory:3: column est_days_left: ..."}`. The request limit is 10 MB.
+- `GET /healthz` returns 200.
+
+The service keeps nothing and calls nothing outside. It needs no secrets or env vars.
+
+### Settings
+
+CLI flags (`-same-day-cutoff`) or form fields (`same_day_cutoff`):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `date` | 2026-12-11 | run date |
+| `horizon` | 5 | days ahead to look |
+| `shares_per_pallet` | 20 | planning shares per pallet (how finely pallets split) |
+| `same_day_cutoff` | 13:00 | **assumption, not confirmed by MCFB**: today's events must open at or after this time |
+| `mobile_extra_pallets` | 2 | **assumption, not confirmed by MCFB**: pallets a mobile market can hand out off the truck |
+
+## What's real and what's faked
+
+**Works today:**
+- The full match, CSVs, drafts, printout, the HTTP API and the Docker image definition.
+- Rules confirmed by staff: retail pallets may split with no minimum; there is no per-household limit; food can go out on its label date; category shelf-life estimates are fine; cold food goes only to partners with refrigeration, capped at their storage pallets; mobile markets take refrigerated food; Saturday counts (6 days a week); school pantries don't take short-notice perishables.
+
+**Faked or stubbed for the demo:**
+- Same-day cutoff and the mobile-market cap (assumptions above).
+
+**Data:** made-up sample exports in `data/sample/`. They contain no real people.
+
+**Known limits:**
+- No auth. Run it on MCFB's network only, never exposed to the internet.
+- Open orders have no delivery dates in the export, so `at_risk.csv` is a list to check, not a forecast.
+- Storage is counted per event. Two events of one partner don't share one cooler limit.
+- Days left are estimates from the item category, not lab dates. `est_basis` is on every row.
+
+## How it works
+
+Go, standard library only. `internal/match` builds a min-cost flow: pallets (in shares) → partner events whose storage fits → sink, plus an overflow arc that costs more for the most urgent pallets. `internal/flow` (copied from or-solver-kit d876045) solves it exactly, and `flow.Verify` checks every result. Costs, highest weight first: urgency, truck already going, needs a call, earlier event, more households. `cmd/neardate` holds the CLI and HTTP service.
+
+## What the food bank would need to use this
+
+- A daily Primarius export (about 6:30 AM) of inventory on hand, plus the partner list, the distribution calendar, and today's delivery sheet if one exists.
+- A retail team member runs it each morning, reviews the offers and calls, sends the drafts, and prints the pull sheet for the warehouse lead.
+- Staff confirm the same-day cutoff and the mobile-market cap.
+
+## What we'd build next
+
+- Open-order delivery dates in the export, so at-risk becomes a real forecast.
+- A partner yes/no reply loop (out of scope today).
+
+## Team
+
+- To be named.
+
+## Dev
+
+`go vet ./... && go test ./...`
