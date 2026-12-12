@@ -18,3 +18,11 @@
 {"version":1,"task_id":"T4JJUQ","kind":"open","at":"2026-12-12T16:42:22.496396Z"}
 {"version":1,"task_id":"6YPTLP","kind":"open","at":"2026-12-12T16:42:22.507631Z"}
 {"version":1,"task_id":"H2MTUY","kind":"created","at":"2026-12-12T16:54:56.158472Z"}
+{"version":1,"task_id":"JPHPVV","kind":"claim","at":"2026-12-12T18:15:26.450999Z","agent":"coordinator@core"}
+{"version":1,"task_id":"IOXUXG","kind":"claim","at":"2026-12-12T18:15:26.468704Z","agent":"coordinator@core"}
+{"version":1,"task_id":"QXMWL5","kind":"claim","at":"2026-12-12T18:15:26.484515Z","agent":"coordinator@core"}
+{"version":1,"task_id":"KYAWOE","kind":"created","at":"2026-12-12T18:32:55.323215Z"}
+{"version":1,"task_id":"OVE7MA","kind":"created","at":"2026-12-12T18:32:55.348013Z"}
+{"version":1,"task_id":"JPHPVV","kind":"done","at":"2026-12-12T18:33:00.34218Z","agent":"coordinator@core","text":"Loaders in internal/match; sample counts verified"}
+{"version":1,"task_id":"IOXUXG","kind":"done","at":"2026-12-12T18:33:00.365626Z","agent":"coordinator@core","text":"Model + Run; Verify each solve; fixture test per rule; sample 56/1883/22/37"}
+{"version":1,"task_id":"QXMWL5","kind":"done","at":"2026-12-12T18:33:00.382926Z","agent":"coordinator@core","text":"neardate run writes 4 CSVs + summary; golden tests"}
