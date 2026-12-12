@@ -130,6 +130,40 @@ Go, standard library only. `internal/match` builds a min-cost flow: pallets (in 
 - **Running it.** Office staff run it with Claude.
 - **No guessing.** Placement is an exact optimization, not an LLM guess, so the same exports always give the same, checkable list.
 
+## The optimization
+
+A capacitated transportation problem, solved exactly as a lexicographic min-cost flow.
+
+```
+pallet (shares) ──allowed link, cost──> event storage pool ──capacity──> sink
+      └────────────── overflow arc, cost grows with urgency ──────────────┘
+```
+
+- **Supply.** Each short-life pallet, in 1/20-pallet shares, so a pallet can split across partners.
+- **Allowed links.** A link exists only if every hard rule holds: the food is still good on the event date; today's events open at 13:00 or later and go to dock pickup only; cooler for refrigerated, freezer for frozen; no frozen at mobile markets; no school pantry days; no same-day food for partners who said "no".
+- **Capacity.** The partner's cold and dry storage per event, in pallets. A mobile market is sized to attendance.
+- **Overflow.** Every pallet also has a costly escape arc, so the model is always solvable. What lands there is the phone-round list.
+- **Objective, strictly ranked:** urgent food first, then avoiding same-day calls, then earlier events, then events with more households. All four tiers are folded into one integer cost. A residual-cycle bound proves that no amount of a lower tier can outweigh a higher one, and keeps the weights small enough to scale.
+- **Whole shares without integer programming.** The network is totally unimodular, so the optimum comes out in whole shares.
+- **Proof of optimality on every run.** `flow.Verify` re-checks each solution independently of the solver, with big-integer arithmetic: capacities, balances, the reported cost, and the reduced-cost condition on every arc. A failed check stops the run.
+
+**Size and speed** (`go test ./internal/match -run '^$' -bench BenchmarkRun`, Apple M1 Pro, including load, build, solve and verify):
+
+| Input | Pallets | Flow units (shares) | Nodes | Arcs | Time |
+|---|---|---|---|---|---|
+| MCFB sample morning | 56 | 1,033 | 187 | 2,106 | 4.7 ms |
+| Synthetic | 250 | 5,000 | 360 | 7,998 | 11 ms |
+| Synthetic | 1,000 | 20,000 | 1,439 | 123,160 | 0.18 s |
+| Synthetic | 2,500 | 50,000 | 3,593 | 761,648 | 2.2 s |
+
+The synthetic inputs are deliberately dense: most pallets can go to most events. A real morning has about 60 short-life pallets.
+
+**Rigor beyond the solver:**
+- A fixture test for every rule.
+- Invariant checks on every run: every case is placed or listed, and every capacity holds.
+- A greedy baseline: when cooler space is short, "closest date first" places 20 cases and the optimizer places 40.
+- Rules revised in three rounds: an independent Fable review against the data, staff answers in the room, and a recorded staff interview.
+
 ## What the food bank would need to use this
 
 - A daily morning Primarius export of inventory on hand, plus the partner list and the distribution calendar.
