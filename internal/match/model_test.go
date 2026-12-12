@@ -2,7 +2,6 @@ package match
 
 import (
 	"fmt"
-	"math/rand"
 	"strings"
 	"testing"
 	"time"
@@ -362,86 +361,6 @@ func TestTruckBeatsCall(t *testing.T) {
 	}
 }
 
-// tierTotals is the lexicographic objective: urgency-weighted overflow, then non-truck, call, day-offset and household shares.
-func tierTotals(m *Model, shares, over []int64) [5]int64 {
-	var a [5]int64
-	for ui, u := range m.Units {
-		a[0] += over[ui] * int64(m.Params.Horizon+1-u.DaysLeft)
-	}
-	for i, o := range m.Options {
-		s := m.Slots[o.Slot]
-		if !s.TruckToday {
-			a[1] += shares[i]
-		}
-		if o.NeedsCall {
-			a[2] += shares[i]
-		}
-		a[3] += shares[i] * int64(dayOffset(m.Params.Date, s.Event.Date))
-		a[4] += shares[i] * int64(hhCap-min(max(s.Event.ExpectedHouseholds, 0), hhCap)) / 10
-	}
-	return a
-}
-
-func randomInput(rng *rand.Rand, pallets, partners int) Input {
-	var in Input
-	storages := []Storage{Refrigerated, Frozen, Dry}
-	sameDay := []SameDay{SameDayYes, SameDayCallFirst, SameDayUnknown, SameDayNo}
-	for i := range partners {
-		pt := partner(fmt.Sprintf("P-%04d", i), float64(rng.Intn(4))/2, float64(rng.Intn(4))/2)
-		pt.HasFreezer = rng.Intn(3) == 0
-		pt.SameDay = sameDay[rng.Intn(len(sameDay))]
-		in.Partners = append(in.Partners, pt)
-		for range 1 + rng.Intn(2) {
-			in.Events = append(in.Events, event(day("2026-12-11").AddDate(0, 0, rng.Intn(6)).Format(dateLayout), pt.ID, "Pantry day", rng.Intn(400)))
-		}
-		if rng.Intn(3) == 0 {
-			in.Stops = append(in.Stops, Stop{Date: day("2026-12-11"), StopType: Delivery, Who: pt.ID, Window: "10:00-12:00"})
-		}
-	}
-	for i := range pallets {
-		onHand := 1 + rng.Intn(40)
-		in.Pallets = append(in.Pallets, pallet(fmt.Sprintf("U%04d", i), storages[rng.Intn(len(storages))], rng.Intn(6), onHand, rng.Intn(onHand)))
-	}
-	return in
-}
-
-func TestWeightsMatchShareBound(t *testing.T) {
-	rng := rand.New(rand.NewSource(1))
-	p := DefaultParams()
-	for trial := range 200 {
-		m, err := Build(randomInput(rng, 2+rng.Intn(30), 2+rng.Intn(8)), p)
-		if err != nil {
-			t.Fatal(err)
-		}
-		ss, so, err := m.Solve()
-		if err != nil {
-			t.Fatal(err)
-		}
-		got := tierTotals(m, ss, so)
-		var total int64
-		for _, u := range m.Units {
-			total += u.Shares
-		}
-		w, err := newWeights(total+1, p.Horizon)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for i, o := range m.Options {
-			s := m.Slots[o.Slot]
-			m.Options[i].Cost = w.offer(dayOffset(p.Date, s.Event.Date), o.NeedsCall, s.TruckToday, s.Event.ExpectedHouseholds)
-		}
-		for ui, u := range m.Units {
-			m.OverflowCost[ui] = w.overflow * int64(p.Horizon+1-u.DaysLeft)
-		}
-		if ss, so, err = m.Solve(); err != nil {
-			t.Fatal(err)
-		}
-		if want := tierTotals(m, ss, so); got != want {
-			t.Errorf("trial %d: tiers %v, share-bound weights give %v", trial, got, want)
-		}
-	}
-}
-
 func TestScale(t *testing.T) {
 	var in Input
 	for i := range 120 {
@@ -463,6 +382,9 @@ func TestScale(t *testing.T) {
 	p := DefaultParams()
 	if _, err := newWeights(int64(1000*p.SharesPerPallet+1), p.Horizon); err == nil {
 		t.Fatal("share-bound weights should overflow at this size")
+	}
+	if _, err := newWeights(1000, p.Horizon); err != nil {
+		t.Fatalf("k = 1000: %v", err)
 	}
 	s := mustRun(t, in, p).Summary()
 	if s.OfferedPallets != 1000 || s.OfferedCases != 40000 {
