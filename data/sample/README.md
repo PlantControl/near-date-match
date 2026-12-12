@@ -123,6 +123,24 @@ The names in the sample donor and check files are invented so you can test match
 - `category_in_houston_system`: Category Houston's system expects (illustrative).
 - `note`: Caveats.
 
+**p3_delivery_sheets.csv** (141 rows). The printed delivery sheets for Mon, Dec 7 to Fri, Dec 11, as data.
+
+- `date`
+- `driver`: Invented driver letter. One driver does only store pickups.
+- `stop_type`: Delivery or store pickup.
+- `who`: Partner or store.
+- `order_no`
+- `time_partner_chose`: Time picked at checkout.
+- `window_given`: The two-hour window the driver actually works to.
+- `pallets_dry`: Pallets to load.
+- `pallets_refrigerated`: Pallets to load.
+- `pallets_frozen`: Pallets to load.
+- `stop_order`: Blank: the order of stops isn't written down today.
+- `truck`: Blank: the sheet doesn't name the truck.
+- `handwritten_note`: Changes written on the day.
+
+Copied from problem 3 for problem 1: Dec 11 partner deliveries show which partners already have an MCFB truck coming today.
+
 **shared_zip_codes.csv** (21 rows). The 21 ZIP codes in MCFB's service area, with the town each mostly covers.
 
 - `zip`: ZIP code.
