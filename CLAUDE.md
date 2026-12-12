@@ -60,9 +60,9 @@ Capacity (shares, per event; storage not shared across a partner's events): no h
 
 Cost (highest weight first):
 1. Overflow cost × (horizon + 1 − days_left): urgent pallets placed first.
-2. `needs_call` penalty > one day of event offset.
-3. Earlier event.
-4. Truck bonus if partner has a Delivery stop on run date (`p3_delivery_sheets.csv`) with `window_given` start ≥ 09:00 → "truck already going".
+2. Truck bonus if partner has a Delivery stop on run date (`p3_delivery_sheets.csv`) with `window_given` start ≥ 09:00 → "truck already going" (user decision: above the call penalty).
+3. `needs_call` penalty > one day of event offset.
+4. Earlier event.
 5. Weakest: more expected households (more people to hand out); fewer splits are not modeled.
 
 Flags: "partner pickup today", "needs added stop", "ship today", `est_basis` on every row.

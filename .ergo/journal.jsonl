@@ -26,3 +26,9 @@
 {"version":1,"task_id":"JPHPVV","kind":"done","at":"2026-12-12T18:33:00.34218Z","agent":"coordinator@core","text":"Loaders in internal/match; sample counts verified"}
 {"version":1,"task_id":"IOXUXG","kind":"done","at":"2026-12-12T18:33:00.365626Z","agent":"coordinator@core","text":"Model + Run; Verify each solve; fixture test per rule; sample 56/1883/22/37"}
 {"version":1,"task_id":"QXMWL5","kind":"done","at":"2026-12-12T18:33:00.382926Z","agent":"coordinator@core","text":"neardate run writes 4 CSVs + summary; golden tests"}
+{"version":1,"task_id":"6WFS3K","kind":"claim","at":"2026-12-12T18:33:08.647454Z","agent":"coordinator@wt-6WFS3K"}
+{"version":1,"task_id":"VI74Y2","kind":"claim","at":"2026-12-12T18:33:08.724965Z","agent":"coordinator@wt-VI74Y2"}
+{"version":1,"task_id":"T4JJUQ","kind":"claim","at":"2026-12-12T18:33:08.800591Z","agent":"coordinator@wt-T4JJUQ"}
+{"version":1,"task_id":"6YPTLP","kind":"claim","at":"2026-12-12T18:33:08.876406Z","agent":"coordinator@wt-6YPTLP"}
+{"version":1,"task_id":"6YPTLP","kind":"done","at":"2026-12-12T18:36:20.664567Z","agent":"coordinator@wt-6YPTLP","text":"Greedy baseline; cooler-short fixture optimizer 40 vs greedy 20; sample tie 1883"}
+{"version":1,"task_id":"T4JJUQ","kind":"done","at":"2026-12-12T18:36:20.684465Z","agent":"coordinator@wt-T4JJUQ","text":"fifo_flags.csv; 9 of 14 sorted pallets flagged on sample (M3000)"}
